@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency Assistance – FireVoyage</title>
+  <meta name="description" content="24/7 real-time emergency travel assistance. Get help with lost passports, medical emergencies, and travel disruptions." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    .assistance-header { background: linear-gradient(135deg, rgba(239,68,68,0.15) 0%, rgba(249,115,22,0.1) 100%); border-bottom: 1px solid rgba(239,68,68,0.2); padding: 140px 0 60px; text-align: center; position: relative; }
+    .assistance-header .badge { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: #ef4444; }
+    .emergency-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; padding: 30px 20px; border-radius: var(--radius-xl);
+      border: 2px solid transparent; cursor: pointer; transition: all var(--dur-base) var(--ease);
+      text-align: center;
+    }
+    .emergency-btn:hover { transform: translateY(-4px); }
+    .emergency-btn-icon { font-size: 2.5rem; }
+    .emergency-btn-title { font-size: 0.95rem; font-weight: 700; }
+    .emergency-btn-desc { font-size: 0.78rem; color: var(--clr-muted); }
+    .eb-red { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); }
+    .eb-red:hover { background: rgba(239,68,68,0.15); border-color: #ef4444; }
+    .eb-orange { background: rgba(249,115,22,0.08); border-color: rgba(249,115,22,0.3); }
+    .eb-orange:hover { background: rgba(249,115,22,0.15); border-color: var(--clr-accent); }
+    .eb-blue { background: rgba(79,142,247,0.08); border-color: rgba(79,142,247,0.3); }
+    .eb-blue:hover { background: rgba(79,142,247,0.15); border-color: var(--clr-primary); }
+    .eb-purple { background: rgba(139,92,246,0.08); border-color: rgba(139,92,246,0.3); }
+    .eb-purple:hover { background: rgba(139,92,246,0.15); border-color: var(--clr-accent-2); }
+
+    .sos-btn {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white; font-weight: 900; font-size: 1.8rem; letter-spacing: 0.1em;
+      padding: 20px 60px; border-radius: var(--radius-full);
+      animation: pulse-sos 2s ease-in-out infinite;
+      box-shadow: 0 0 0 0 rgba(239,68,68,0.4);
+    }
+    @keyframes pulse-sos {
+      0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6), 0 0 30px rgba(239,68,68,0.3); }
+      70% { box-shadow: 0 0 0 20px transparent, 0 0 50px rgba(239,68,68,0.3); }
+      100% { box-shadow: 0 0 0 0 transparent, 0 0 30px rgba(239,68,68,0.3); }
+    }
+
+    .status-card { padding: 20px; border-radius: var(--radius-lg); background: var(--glass-bg); border: 1px solid var(--glass-border); }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .status-green { background: var(--clr-success); box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+    .status-yellow { background: var(--clr-warning); box-shadow: 0 0 0 3px rgba(245,158,11,0.2); }
+    .status-red { background: var(--clr-danger); box-shadow: 0 0 0 3px rgba(239,68,68,0.2); animation: blink 1s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{ opacity:1 } 50%{ opacity:0.3 } }
+
+    .hotline-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); padding: 20px; display: flex; align-items: center; gap: 16px; transition: all var(--dur-base); }
+    .hotline-card:hover { transform: translateX(4px); border-color: rgba(79,142,247,0.3); }
+    .hotline-flag { font-size: 2rem; }
+    .hotline-info h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 2px; }
+    .hotline-info p { font-size: 0.8rem; color: var(--clr-muted); }
+    .hotline-num { margin-left: auto; font-weight: 700; font-size: 1rem; color: var(--clr-primary); }
+
+    .checklist-item { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: var(--radius-md); background: var(--glass-bg-light); border: 1px solid var(--glass-border); margin-bottom: 8px; }
+    .checklist-item input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--clr-primary); flex-shrink: 0; margin-top: 2px; cursor: pointer; }
+    .checklist-item label { font-size: 0.9rem; cursor: pointer; }
+    .checklist-item label small { display: block; color: var(--clr-muted); font-size: 0.78rem; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder" data-active="assistance"></div>
+
+  <!-- HEADER -->
+  <section class="assistance-header">
+    <div class="bg-particles" data-count="10"></div>
+    <div class="container">
+      <div class="badge" style="margin-bottom:16px">🚨 24/7 Emergency Support</div>
+      <h1 class="fade-in" style="font-size:clamp(2.5rem,5vw,4rem);font-weight:900;margin-bottom:16px">We're Here When It <span style="color:#ef4444">Matters Most</span></h1>
+      <p class="fade-in" style="color:var(--clr-muted);max-width:560px;margin:0 auto 36px;line-height:1.7">Round-the-clock emergency assistance for every type of travel crisis. Real humans, real help, in 40+ languages.</p>
+      <button class="sos-btn btn" onclick="activateSOS()">🆘 EMERGENCY SOS</button>
+    </div>
+  </section>
+
+  <!-- EMERGENCY GRID -->
+  <section class="section-sm">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:40px" class="fade-in">
+        <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:8px">What do you need help with?</h2>
+        <p style="color:var(--clr-muted)">Tap to connect with the right specialist immediately</p>
+      </div>
+      <div class="grid-4 fade-in">
+        <div class="emergency-btn eb-red" onclick="openEmergency('Medical Emergency')">
+          <div class="emergency-btn-icon">🏥</div>
+          <div class="emergency-btn-title">Medical Emergency</div>
+          <div class="emergency-btn-desc">Hospital referrals, medical translation, insurance claims</div>
+        </div>
+        <div class="emergency-btn eb-orange" onclick="openEmergency('Lost Passport')">
+          <div class="emergency-btn-icon">🛂</div>
+          <div class="emergency-btn-title">Lost Passport/Docs</div>
+          <div class="emergency-btn-desc">Emergency travel docs, embassy contacts, repatriation</div>
+        </div>
+        <div class="emergency-btn eb-blue" onclick="openEmergency('Flight Disruption')">
+          <div class="emergency-btn-icon">✈️</div>
+          <div class="emergency-btn-title">Flight Disruption</div>
+          <div class="emergency-btn-desc">Cancellations, rebooking, hotel vouchers, compensation</div>
+        </div>
+        <div class="emergency-btn eb-purple" onclick="openEmergency('Safety Threat')">
+          <div class="emergency-btn-icon">🛡️</div>
+          <div class="emergency-btn-title">Safety Issue</div>
+          <div class="emergency-btn-desc">Theft, harassment, local police contacts, safe house</div>
+        </div>
+        <div class="emergency-btn eb-blue" onclick="openEmergency('Accommodation Crisis')">
+          <div class="emergency-btn-icon">🏨</div>
+          <div class="emergency-btn-title">Hotel Crisis</div>
+          <div class="emergency-btn-desc">Overbooking, safety issues, emergency rebooking</div>
+        </div>
+        <div class="emergency-btn eb-orange" onclick="openEmergency('Financial Emergency')">
+          <div class="emergency-btn-icon">💳</div>
+          <div class="emergency-btn-title">Financial Help</div>
+          <div class="emergency-btn-desc">Card blocked, emergency fund transfer, cash access</div>
+        </div>
+        <div class="emergency-btn eb-red" onclick="openEmergency('Natural Disaster')">
+          <div class="emergency-btn-icon">🌊</div>
+          <div class="emergency-btn-title">Natural Disaster</div>
+          <div class="emergency-btn-desc">Evacuation help, emergency contacts, shelter guidance</div>
+        </div>
+        <div class="emergency-btn eb-purple" onclick="openEmergency('General Support')">
+          <div class="emergency-btn-icon">💬</div>
+          <div class="emergency-btn-title">General Support</div>
+          <div class="emergency-btn-desc">Any other travel issue — we're here to help</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALERT STATUS + HOTLINES -->
+  <section class="section features-section">
+    <div class="container">
+      <div class="grid-2 fade-in">
+        <!-- TRAVEL ALERTS -->
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:20px">🌍 Live Travel Alerts</h2>
+          <div class="status-card" style="margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+              <div class="status-dot status-red"></div>
+              <div style="font-weight:700;font-size:0.9rem">⚠️ High Alert – Southeast Asia</div>
+              <span class="tag tag-accent" style="margin-left:auto">Updated 2h ago</span>
+            </div>
+            <p style="font-size:0.82rem;color:var(--clr-muted)">Monsoon season — flight delays expected in Thailand, Vietnam, Philippines. Check travel insurance coverage.</p>
+          </div>
+          <div class="status-card" style="margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+              <div class="status-dot status-yellow"></div>
+              <div style="font-weight:700;font-size:0.9rem">🌡️ Caution – North Africa</div>
+              <span class="tag tag-primary" style="margin-left:auto">Updated 6h ago</span>
+            </div>
+            <p style="font-size:0.82rem;color:var(--clr-muted)">Extreme heat advisory (45°C+). Stay hydrated, avoid midday sun, carry water at all times.</p>
+          </div>
+          <div class="status-card" style="margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+              <div class="status-dot status-green"></div>
+              <div style="font-weight:700;font-size:0.9rem">✅ All Clear – Europe</div>
+              <span class="tag tag-success" style="margin-left:auto">Updated 1h ago</span>
+            </div>
+            <p style="font-size:0.82rem;color:var(--clr-muted)">No major travel disruptions. Normal operations across EU airports. Schengen borders operational.</p>
+          </div>
+          <div class="status-card">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+              <div class="status-dot status-green"></div>
+              <div style="font-weight:700;font-size:0.9rem">✅ Normal – Japan & Korea</div>
+              <span class="tag tag-success" style="margin-left:auto">Updated 30m ago</span>
+            </div>
+            <p style="font-size:0.82rem;color:var(--clr-muted)">Cherry blossom season. Heavy tourist traffic — book accommodation well in advance.</p>
+          </div>
+        </div>
+
+        <!-- EMERGENCY HOTLINES -->
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:20px">📞 Emergency Hotlines</h2>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="hotline-card">
+              <div class="hotline-flag">🌐</div>
+              <div class="hotline-info"><h4>FireVoyage Emergency Line</h4><p>24/7 · 40+ languages · Instant connect</p></div>
+              <div class="hotline-num">+1-800-FIRE-VOY</div>
+            </div>
+            <div class="hotline-card">
+              <div class="hotline-flag">🇺🇸</div>
+              <div class="hotline-info"><h4>US Embassy Emergency</h4><p>American Citizens Services</p></div>
+              <div class="hotline-num">+1 202 647-4000</div>
+            </div>
+            <div class="hotline-card">
+              <div class="hotline-flag">🇬🇧</div>
+              <div class="hotline-info"><h4>UK Foreign Office</h4><p>Traveller support line</p></div>
+              <div class="hotline-num">+44 20 7008 1500</div>
+            </div>
+            <div class="hotline-card">
+              <div class="hotline-flag">🇦🇺</div>
+              <div class="hotline-info"><h4>Australia DFAT</h4><p>Consular emergency</p></div>
+              <div class="hotline-num">+61 2 6261 3305</div>
+            </div>
+            <div class="hotline-card">
+              <div class="hotline-flag">🏥</div>
+              <div class="hotline-info"><h4>International SOS</h4><p>Medical & security emergencies</p></div>
+              <div class="hotline-num">+1 215 942 8226</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRE-TRIP CHECKLIST -->
+  <section class="section">
+    <div class="container" style="max-width:760px">
+      <div class="section-header fade-in">
+        <div class="badge" style="margin-bottom:16px">✅ Travel Safety</div>
+        <h2>Pre-Trip <span class="text-gradient">Safety Checklist</span></h2>
+        <p>Be prepared for anything. Complete this before every trip.</p>
+      </div>
+      <div id="checklist" class="fade-in">
+        <div class="checklist-item"><input type="checkbox" id="c1" /><label for="c1">📋 Travel Insurance<small>Covers medical, cancellation, baggage loss. Non-negotiable!</small></label></div>
+        <div class="checklist-item"><input type="checkbox" id="c2" /><label for="c2">🛂 Passport & Copies<small>Scan & email copies to yourself. Store in 2 separate places.</small></label></div>
+        <div class="checklist-item"><input type="checkbox" id="c3" /><label for="c3">💳 Notify Your Bank<small>Avoid blocked cards. Set travel alerts on all accounts.</small></label></div>
+        <div class="checklist-item"><input type="checkbox" id="c4" /><label for="c4">📱 Emergency Contacts<small>Save local embassy number, hotel, and home contacts offline.</small></label></div>
+        <div class="checklist-item"><input type="checkbox" id="c5" /><label for="c5">💊 Medications & Health<small>Carry prescription letter, enough meds + 1 week extra.</small></label></div>
+        <div class="checklist-item"><input type="checkbox" id="c6" /><label for="c6">🗺️ Offline Maps Downloaded<small>Google Maps / FireVoyage offline — no internet needed.</small></label></div>
+        <div class="checklist-item"><input type="checkbox" id="c7" /><label for="c7">✈️ Flight & Hotel Docs<small>Print or save offline. Airline apps can fail at border control.</small></label></div>
+        <div class="checklist-item"><input type="checkbox" id="c8" /><label for="c8">🌍 Register with Embassy<small>STEP program (US) or equivalent. They'll find you in emergencies.</small></label></div>
+      </div>
+      <div style="text-align:center;margin-top:24px">
+        <button class="btn btn-primary" onclick="checkAll()">✅ Mark All Complete</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL -->
+  <div id="emergency-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.8);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center">
+    <div style="background:var(--clr-surface);border:1px solid var(--glass-border);border-radius:var(--radius-xl);padding:40px;max-width:480px;width:90%;position:relative">
+      <button onclick="closeModal()" style="position:absolute;top:16px;right:16px;background:var(--glass-bg-light);border:1px solid var(--glass-border);width:36px;height:36px;border-radius:50%;cursor:pointer;color:var(--clr-text);font-size:1rem">✕</button>
+      <div style="font-size:3rem;margin-bottom:16px;text-align:center">🚨</div>
+      <h3 style="font-size:1.2rem;font-weight:700;text-align:center;margin-bottom:8px" id="modal-title">Emergency Assistance</h3>
+      <p style="color:var(--clr-muted);text-align:center;margin-bottom:24px;font-size:0.9rem">A specialist is being connected. Please stay on the line.</p>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px">
+        <div class="spinner"></div>
+        <span style="color:var(--clr-primary);font-weight:600">Connecting your specialist...</span>
+      </div>
+      <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius-md);padding:16px;margin-bottom:20px">
+        <div style="font-weight:700;font-size:0.9rem;color:#ef4444;margin-bottom:6px">⚡ Immediate Assistance</div>
+        <div style="font-size:0.85rem;color:var(--clr-muted)">FireVoyage Emergency: <strong style="color:var(--clr-text)">+1-800-FIRE-VOY</strong></div>
+      </div>
+      <textarea class="input-field" placeholder="Describe your emergency briefly..." rows="3" style="width:100%;margin-bottom:12px;border-radius:var(--radius-md)"></textarea>
+      <button class="btn btn-primary" style="width:100%" onclick="connectAgent()">📞 Connect to Agent Now</button>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+  <script src="js/shared.js"></script>
+  <script>
+  function activateSOS() {
+    openEmergency('Emergency SOS');
+    showToast('🚨 Emergency services being notified!', 'error');
+  }
+  function openEmergency(type) {
+    const modal = document.getElementById('emergency-modal');
+    document.getElementById('modal-title').textContent = type;
+    modal.style.display = 'flex';
+  }
+  function closeModal() { document.getElementById('emergency-modal').style.display = 'none'; }
+  function connectAgent() {
+    showToast('📞 Connecting you to a live agent...', 'success');
+    closeModal();
+    setTimeout(() => showToast('✅ Agent connected! Check your email.', 'success'), 2000);
+  }
+  function checkAll() {
+    document.querySelectorAll('#checklist input[type=checkbox]').forEach(c => c.checked = true);
+    showToast('✅ All safety items checked! Have a safe trip!', 'success');
+  }
+  document.getElementById('emergency-modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('emergency-modal')) closeModal();
+  });
+  </script>
+</body>
+</html>

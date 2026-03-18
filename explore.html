@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Destinations – FireVoyage</title>
+  <meta name="description" content="Browse thousands of destinations worldwide. Filter by budget, category, and travel style." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    .explore-layout { display: grid; grid-template-columns: 280px 1fr; gap: 36px; }
+    .filter-sidebar {
+      position: sticky; top: 100px; height: fit-content;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl); padding: 28px;
+      backdrop-filter: var(--glass-blur);
+    }
+    .filter-sidebar h3 { font-size: 1rem; font-weight: 700; margin-bottom: 24px; color: var(--clr-text); }
+    .filter-group { margin-bottom: 28px; }
+    .filter-group-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--clr-muted); margin-bottom: 14px; }
+    .filter-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: var(--radius-full); margin: 4px;
+      font-size: 0.8rem; font-weight: 500; cursor: pointer;
+      background: var(--glass-bg-light); border: 1px solid var(--glass-border);
+      color: var(--clr-muted); transition: all var(--dur-base);
+    }
+    .filter-chip:hover, .filter-chip.active {
+      background: rgba(79,142,247,0.15); border-color: var(--clr-primary); color: var(--clr-primary);
+    }
+    .filter-chip.active::before { content: '✓ '; }
+    .range-slider { width: 100%; accent-color: var(--clr-primary); margin: 8px 0; }
+    .range-labels { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--clr-muted); }
+
+    .explore-header { margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .explore-search { flex: 1; max-width: 420px; }
+    .explore-search .input-field { border-radius: var(--radius-full); }
+    .sort-select {
+      padding: 12px 16px; border-radius: var(--radius-full);
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      color: var(--clr-text); font-size: 0.9rem; cursor: pointer;
+    }
+    .sort-select option { background: var(--clr-surface); }
+
+    .results-info { margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+    .results-count { font-size: 0.9rem; color: var(--clr-muted); }
+    .view-toggle { display: flex; gap: 4px; padding: 4px; background: var(--glass-bg); border-radius: var(--radius-md); }
+    .view-btn { padding: 8px 12px; border-radius: 10px; font-size: 1rem; color: var(--clr-muted); cursor: pointer; transition: all var(--dur-base); }
+    .view-btn.active { background: var(--clr-primary); color: white; }
+
+    .dest-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+    .dest-results.list-view { grid-template-columns: 1fr; }
+    .dest-results.list-view .dest-card-img-wrap { height: 180px; flex: 0 0 220px; }
+    .dest-results.list-view .dest-card {
+      display: flex; gap: 0; border-radius: var(--radius-lg);
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+    }
+    .dest-results.list-view .dest-card-img-wrap { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+    .dest-results.list-view .dest-card-info { padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+    .load-more { text-align: center; margin-top: 48px; }
+
+    @media(max-width: 900px) { .explore-layout { grid-template-columns: 1fr; } .filter-sidebar { position: relative; top: 0; } }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder" data-active="explore"></div>
+
+  <!-- HERO -->
+  <section class="page-hero-sm">
+    <div class="bg-particles" data-count="20"></div>
+    <div class="container">
+      <div class="badge" style="margin-bottom:16px">🌍 8,500+ Destinations</div>
+      <h1 class="fade-in">Explore <span class="text-gradient">Destinations</span></h1>
+      <p class="fade-in" style="transition-delay:0.1s">Discover extraordinary places handpicked by our travel experts and loved by millions.</p>
+    </div>
+  </section>
+
+  <!-- SEARCH BAR BAR -->
+  <section style="padding:0 0 40px;background:var(--clr-bg)">
+    <div class="container">
+      <div style="background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius-xl);padding:20px;display:flex;gap:12px;flex-wrap:wrap;backdrop-filter:var(--glass-blur)">
+        <div class="input-icon" style="flex:2;min-width:200px">
+          <span class="icon">🔍</span>
+          <input class="input-field" id="mainSearch" placeholder="Search destinations, cities, countries..." style="border-radius:var(--radius-full)" />
+        </div>
+        <select class="sort-select">
+          <option>📍 Anywhere</option>
+          <option>🌏 Asia</option>
+          <option>🌍 Europe</option>
+          <option>🌎 Americas</option>
+          <option>🌊 Oceania</option>
+          <option>🏔️ Africa</option>
+        </select>
+        <select class="sort-select">
+          <option>🗓️ Any Time</option>
+          <option>🌸 Spring</option>
+          <option>☀️ Summer</option>
+          <option>🍂 Autumn</option>
+          <option>❄️ Winter</option>
+        </select>
+        <button class="btn btn-primary" onclick="applySearch()">Search Destinations</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <section style="padding:0 0 100px">
+    <div class="container">
+      <div class="explore-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="filter-sidebar">
+          <h3>🎛️ Filters</h3>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Category</div>
+            <div id="cat-filters">
+              <span class="filter-chip active" data-filter="all">🌍 All</span>
+              <span class="filter-chip" data-filter="beach">🏖️ Beach</span>
+              <span class="filter-chip" data-filter="mountain">🏔️ Mountain</span>
+              <span class="filter-chip" data-filter="city">🏙️ City</span>
+              <span class="filter-chip" data-filter="cultural">🏛️ Cultural</span>
+              <span class="filter-chip" data-filter="adventure">⛰️ Adventure</span>
+              <span class="filter-chip" data-filter="luxury">💎 Luxury</span>
+              <span class="filter-chip" data-filter="romantic">💕 Romantic</span>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Budget per person</div>
+            <input type="range" class="range-slider" min="0" max="5000" step="100" value="2500" id="budgetRange" oninput="updateBudget(this.value)" />
+            <div class="range-labels"><span>$0</span><span id="budgetLabel">Up to $2,500</span><span>$5000+</span></div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Trip Duration</div>
+            <div>
+              <span class="filter-chip" data-filter-dur="weekend">🌙 Weekend</span>
+              <span class="filter-chip active" data-filter-dur="week">📅 1 Week</span>
+              <span class="filter-chip" data-filter-dur="twoweek">🗓️ 2 Weeks</span>
+              <span class="filter-chip" data-filter-dur="month">✈️ Month+</span>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Rating</div>
+            <div>
+              <span class="filter-chip" data-filter-rat="5">⭐⭐⭐⭐⭐ 5.0</span>
+              <span class="filter-chip active" data-filter-rat="4">⭐⭐⭐⭐ 4.0+</span>
+              <span class="filter-chip" data-filter-rat="3">⭐⭐⭐ 3.0+</span>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Travel Style</div>
+            <div>
+              <span class="filter-chip" data-filter-sty="solo">🧳 Solo</span>
+              <span class="filter-chip" data-filter-sty="couple">💑 Couple</span>
+              <span class="filter-chip" data-filter-sty="family">👨‍👩‍👧 Family</span>
+              <span class="filter-chip" data-filter-sty="group">👥 Group</span>
+            </div>
+          </div>
+
+          <button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="resetFilters()">🔄 Reset Filters</button>
+        </aside>
+
+        <!-- RESULTS -->
+        <div>
+          <div class="explore-header">
+            <div class="explore-search">
+              <input class="input-field" id="quickFilter" placeholder="Quick filter results..." style="border-radius:var(--radius-full)" oninput="quickFilter(this.value)" />
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <select class="sort-select" id="sortSelect" onchange="sortResults()">
+                <option value="popular">🔥 Most Popular</option>
+                <option value="rating">⭐ Highest Rated</option>
+                <option value="price-asc">💰 Price: Low to High</option>
+                <option value="price-desc">💎 Price: High to Low</option>
+              </select>
+              <div class="view-toggle">
+                <div class="view-btn active" id="gridBtn" onclick="setView('grid')" title="Grid view">⊞</div>
+                <div class="view-btn" id="listBtn" onclick="setView('list')" title="List view">☰</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-info">
+            <div class="results-count" id="resultsCount">Showing 12 of 8,500+ destinations</div>
+          </div>
+
+          <div class="dest-results" id="dest-results"></div>
+
+          <div class="load-more">
+            <button class="btn btn-outline" onclick="loadMore()" style="padding:16px 48px">Load More Destinations ↓</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+  <script src="js/shared.js"></script>
+  <script>
+  const allDestinations = [
+    { name:'Santorini', country:'Greece', continent:'europe', emoji:'🇬🇷', price:1299, rating:4.9, reviews:'12.4k', category:'romantic', tag:'Romantic', tagClass:'tag-purple', img:'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=400&q=80', days:'7-10 days', best:'Apr-Oct' },
+    { name:'Kyoto', country:'Japan', continent:'asia', emoji:'🇯🇵', price:1099, rating:4.9, reviews:'18.2k', category:'cultural', tag:'Cultural', tagClass:'tag-accent', img:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=400&q=80', days:'7-14 days', best:'Mar-May' },
+    { name:'Bali', country:'Indonesia', continent:'asia', emoji:'🇮🇩', price:799, rating:4.8, reviews:'24.1k', category:'beach', tag:'Trending', tagClass:'tag-success', img:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=400&q=80', days:'7-14 days', best:'Apr-Oct' },
+    { name:'Maldives', country:'Maldives', continent:'asia', emoji:'🇲🇻', price:2499, rating:5.0, reviews:'8.7k', category:'luxury', tag:'Luxury', tagClass:'tag-primary', img:'https://images.unsplash.com/photo-1512100356356-de1b84283e18?w=400&q=80', days:'5-10 days', best:'Nov-Apr' },
+    { name:'Paris', country:'France', continent:'europe', emoji:'🇫🇷', price:1450, rating:4.8, reviews:'32.0k', category:'romantic', tag:'Classic', tagClass:'tag-accent', img:'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&q=80', days:'5-7 days', best:'Apr-Jun' },
+    { name:'Dubai', country:'UAE', continent:'asia', emoji:'🇦🇪', price:1650, rating:4.7, reviews:'16.5k', category:'luxury', tag:'Modern', tagClass:'tag-primary', img:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&q=80', days:'5-7 days', best:'Nov-Mar' },
+    { name:'New York', country:'USA', continent:'americas', emoji:'🇺🇸', price:1250, rating:4.7, reviews:'28.3k', category:'city', tag:'Iconic', tagClass:'tag-primary', img:'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=400&q=80', days:'5-7 days', best:'Sep-Nov' },
+    { name:'Machu Picchu', country:'Peru', continent:'americas', emoji:'🇵🇪', price:1100, rating:4.9, reviews:'14.6k', category:'adventure', tag:'Adventure', tagClass:'tag-accent', img:'https://images.unsplash.com/photo-1526392060635-9d6019884377?w=400&q=80', days:'7-10 days', best:'Apr-Oct' },
+    { name:'Iceland', country:'Iceland', continent:'europe', emoji:'🇮🇸', price:2100, rating:4.9, reviews:'11.2k', category:'adventure', tag:'Unique', tagClass:'tag-purple', img:'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=400&q=80', days:'7-10 days', best:'Jun-Aug' },
+    { name:'Safari Kenya', country:'Kenya', continent:'africa', emoji:'🇰🇪', price:2800, rating:4.9, reviews:'6.8k', category:'adventure', tag:'Wildlife', tagClass:'tag-success', img:'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=400&q=80', days:'7-14 days', best:'Jul-Oct' },
+    { name:'Sydney', country:'Australia', continent:'oceania', emoji:'🇦🇺', price:1900, rating:4.7, reviews:'19.4k', category:'city', tag:'Vibrant', tagClass:'tag-primary', img:'https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=400&q=80', days:'7-10 days', best:'Sep-Nov' },
+    { name:'Amalfi Coast', country:'Italy', continent:'europe', emoji:'🇮🇹', price:1750, rating:4.9, reviews:'9.1k', category:'beach', tag:'Stunning', tagClass:'tag-purple', img:'https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?w=400&q=80', days:'5-10 days', best:'May-Sep' },
+  ];
+
+  let currentView = 'grid';
+  let visibleCount = 12;
+  let activeCategory = 'all';
+
+  function renderCards(data) {
+    const grid = document.getElementById('dest-results');
+    if (!data.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--clr-muted)">No destinations found. Try adjusting your filters.</div>';
+      return;
+    }
+    grid.innerHTML = data.map(d => `
+      <div class="dest-card slide-up" style="${currentView==='list'?'display:flex;border-radius:var(--radius-lg);background:var(--glass-bg);border:1px solid var(--glass-border)':''}">
+        <div class="dest-card-img-wrap" style="${currentView==='list'?'height:160px;flex:0 0 200px;border-radius:var(--radius-lg) 0 0 var(--radius-lg)':''}">
+          <img class="dest-card-img" src="${d.img}" alt="${d.name}" loading="lazy" />
+          <div class="dest-card-overlay"></div>
+          <div class="dest-card-badge"><span class="tag ${d.tagClass}">${d.tag}</span></div>
+          <div class="dest-card-fav">♡</div>
+          <div style="position:absolute;bottom:12px;left:14px">
+            <div style="font-size:0.75rem;color:rgba(255,255,255,0.7)">${d.emoji} ${d.country}</div>
+            <div style="font-weight:700;color:white;font-size:1.05rem">${d.name}</div>
+          </div>
+        </div>
+        <div class="dest-card-info" style="${currentView==='list'?'padding:20px;flex:1':''}">
+          <div class="dest-card-meta">
+            <span class="stars">★★★★★</span>
+            <span style="font-size:0.78rem;color:var(--clr-muted)">${d.rating} (${d.reviews})</span>
+          </div>
+          ${currentView==='list'?`<div style="display:flex;gap:12px;margin:10px 0;flex-wrap:wrap">
+            <span style="font-size:0.8rem;color:var(--clr-muted)">📅 ${d.days}</span>
+            <span style="font-size:0.8rem;color:var(--clr-muted)">🌤️ Best: ${d.best}</span>
+          </div>`:''}
+          <div class="dest-card-meta" style="margin-top:10px">
+            <div class="dest-card-price">From $${d.price.toLocaleString()}</div>
+            <a href="destination.html?name=${d.name}" class="btn btn-ghost" style="padding:8px 16px;font-size:0.8rem">Explore →</a>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('resultsCount').textContent = `Showing ${data.length} of 8,500+ destinations`;
+    // re-observe for fade-in
+    document.querySelectorAll('.slide-up').forEach(el => {
+      el.classList.add('visible');
+    });
+  }
+
+  function getFilteredData() {
+    let data = [...allDestinations];
+    const q = document.getElementById('quickFilter')?.value.toLowerCase();
+    if (q) data = data.filter(d => d.name.toLowerCase().includes(q) || d.country.toLowerCase().includes(q));
+    if (activeCategory && activeCategory !== 'all') data = data.filter(d => d.category === activeCategory || d.tag.toLowerCase() === activeCategory);
+    return data;
+  }
+
+  function sortResults() {
+    const sort = document.getElementById('sortSelect').value;
+    let data = getFilteredData();
+    if (sort === 'rating') data.sort((a,b) => b.rating - a.rating);
+    else if (sort === 'price-asc') data.sort((a,b) => a.price - b.price);
+    else if (sort === 'price-desc') data.sort((a,b) => b.price - a.price);
+    renderCards(data);
+  }
+
+  function quickFilter(q) { renderCards(getFilteredData()); }
+  function applySearch() { renderCards(getFilteredData()); showToast('✅ Filters applied!', 'success'); }
+  function resetFilters() {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    document.querySelector('[data-filter="all"]').classList.add('active');
+    activeCategory = 'all';
+    document.getElementById('quickFilter').value = '';
+    renderCards(allDestinations);
+    showToast('Filters reset', 'info');
+  }
+  function updateBudget(val) {
+    document.getElementById('budgetLabel').textContent = `Up to $${parseInt(val).toLocaleString()}`;
+  }
+  function setView(v) {
+    currentView = v;
+    document.getElementById('gridBtn').classList.toggle('active', v==='grid');
+    document.getElementById('listBtn').classList.toggle('active', v==='list');
+    document.getElementById('dest-results').classList.toggle('list-view', v==='list');
+    renderCards(getFilteredData());
+  }
+  function loadMore() { showToast('🔄 Loading more destinations...', 'info'); setTimeout(() => showToast('✅ More destinations loaded!', 'success'), 1200); }
+
+  // Category filter chips
+  document.getElementById('cat-filters').addEventListener('click', e => {
+    const chip = e.target.closest('.filter-chip');
+    if (!chip) return;
+    document.querySelectorAll('[data-filter]').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeCategory = chip.dataset.filter;
+    renderCards(getFilteredData());
+  });
+
+  // Duration / Rating chips
+  document.addEventListener('click', e => {
+    const chip = e.target.closest('[data-filter-dur], [data-filter-rat], [data-filter-sty]');
+    if (!chip) return;
+    const group = chip.dataset.filterDur ? 'filter-dur' : chip.dataset.filterRat ? 'filter-rat' : 'filter-sty';
+    document.querySelectorAll(`[data-${group}]`).forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+  });
+
+  renderCards(allDestinations);
+  </script>
+</body>
+</html>

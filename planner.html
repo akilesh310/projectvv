@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trip Planner – FireVoyage</title>
+  <meta name="description" content="Build your perfect itinerary with our smart trip planner. Day-by-day planning, time estimates, and more." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    .planner-layout { display: grid; grid-template-columns: 1fr 380px; gap: 36px; padding: 60px 0 100px; }
+
+    .day-tab-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 24px; }
+    .day-tab {
+      flex: 0 0 auto; padding: 10px 20px; border-radius: var(--radius-full);
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: all var(--dur-base);
+    }
+    .day-tab.active { background: var(--clr-primary); border-color: var(--clr-primary); color: white; }
+    .day-tab:hover:not(.active) { border-color: var(--clr-primary); color: var(--clr-primary); }
+
+    .itinerary-day { display: none; }
+    .itinerary-day.active { display: block; }
+    .day-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .day-header h3 { font-size: 1.1rem; font-weight: 700; }
+
+    .activity-item {
+      display: flex; gap: 16px; align-items: flex-start;
+      padding: 18px; background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md); margin-bottom: 10px; cursor: grab;
+      transition: all var(--dur-base) var(--ease);
+      position: relative;
+    }
+    .activity-item:hover { border-color: rgba(79,142,247,0.3); box-shadow: 0 4px 20px rgba(79,142,247,0.1); }
+    .activity-item:active { cursor: grabbing; transform: scale(0.99); }
+    .activity-time { flex: 0 0 70px; font-size: 0.8rem; font-weight: 700; color: var(--clr-primary); padding-top: 2px; }
+    .activity-icon { flex: 0 0 44px; height: 44px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .activity-info h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+    .activity-info p { font-size: 0.8rem; color: var(--clr-muted); }
+    .activity-actions { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; gap: 6px; opacity: 0; transition: opacity var(--dur-base); }
+    .activity-item:hover .activity-actions { opacity: 1; }
+    .act-btn { padding: 6px 12px; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 600; cursor: pointer; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--clr-muted); transition: all var(--dur-base); }
+    .act-btn:hover { background: var(--clr-primary); color: white; border-color: var(--clr-primary); }
+    .act-btn.del:hover { background: var(--clr-danger); border-color: var(--clr-danger); }
+
+    .add-activity-form {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg); padding: 20px; margin-top: 16px;
+    }
+    .add-activity-form h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 16px; }
+    .add-form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+
+    /* SIDEBAR */
+    .planner-sidebar { display: flex; flex-direction: column; gap: 20px; }
+    .sidebar-widget { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: 24px; }
+    .sidebar-widget h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 16px; }
+
+    .trip-summary-stat { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--glass-border); font-size: 0.85rem; }
+    .trip-summary-stat:last-child { border: none; }
+    .trip-summary-stat span { color: var(--clr-muted); }
+    .trip-summary-stat strong { color: var(--clr-text); }
+
+    .budget-bar { height: 8px; background: var(--glass-bg-light); border-radius: 4px; margin: 8px 0; overflow: hidden; }
+    .budget-fill { height: 100%; border-radius: 4px; background: var(--grad-primary); transition: width 0.5s; }
+
+    .suggestion-card { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--glass-border); cursor: pointer; transition: all var(--dur-base); }
+    .suggestion-card:last-child { border: none; }
+    .suggestion-card:hover { transform: translateX(4px); }
+    .suggestion-img { width: 56px; height: 56px; border-radius: var(--radius-md); object-fit: cover; flex-shrink: 0; }
+    .suggestion-info h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 2px; }
+    .suggestion-info p { font-size: 0.75rem; color: var(--clr-muted); }
+
+    @media(max-width: 900px) { .planner-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder" data-active="planner"></div>
+
+  <!-- HERO -->
+  <section class="page-hero-sm">
+    <div class="bg-particles" data-count="15"></div>
+    <div class="container">
+      <div class="badge" style="margin-bottom:16px">📋 Smart Itinerary Builder</div>
+      <h1 class="fade-in">Your <span class="text-gradient">Trip Planner</span></h1>
+      <p class="fade-in" style="transition-delay:0.1s">Design perfect day-by-day itineraries. Drag, drop, and customize every moment.</p>
+    </div>
+  </section>
+
+  <!-- TRIP SETUP BAR -->
+  <section style="padding:0 0 0; background: var(--clr-bg-2); border-bottom:1px solid var(--clr-border)">
+    <div class="container" style="padding:20px 0">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <div class="input-icon" style="flex:2;min-width:180px">
+          <span class="icon">📍</span>
+          <input class="input-field" id="tripDest" value="Japan" style="border-radius:var(--radius-full)" />
+        </div>
+        <div class="input-icon" style="flex:1;min-width:140px">
+          <span class="icon">📅</span>
+          <input class="input-field" type="date" value="2026-04-10" style="border-radius:var(--radius-full)" />
+        </div>
+        <div class="input-icon" style="flex:1;min-width:140px">
+          <span class="icon">📅</span>
+          <input class="input-field" type="date" value="2026-04-20" style="border-radius:var(--radius-full)" />
+        </div>
+        <select class="input-field" style="border-radius:var(--radius-full);flex:0 0 auto;padding:13px 16px">
+          <option>👥 2 Travelers</option>
+          <option>🧳 Solo</option>
+          <option>👨‍👩‍👧 Family</option>
+        </select>
+        <button class="btn btn-primary" onclick="showToast('✨ Itinerary updated!', 'success')">Update Plan</button>
+        <button class="btn btn-accent" onclick="window.location.href='assistant.html'">🤖 AI Suggestions</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANNER MAIN -->
+  <div class="container">
+    <div class="planner-layout">
+      <!-- ITINERARY -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+          <div>
+            <h2 style="font-size:1.3rem;font-weight:700">📅 10-Day Japan Itinerary</h2>
+            <p style="color:var(--clr-muted);font-size:0.85rem">April 10 – 20, 2026 · 2 Travelers</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-ghost" style="font-size:0.85rem;padding:10px 16px" onclick="exportPlan()">📤 Export PDF</button>
+            <button class="btn btn-ghost" style="font-size:0.85rem;padding:10px 16px" onclick="sharePlan()">🔗 Share Plan</button>
+            <button class="btn btn-primary" style="font-size:0.85rem;padding:10px 16px" onclick="window.location.href='bookings.html'">💳 Book All</button>
+          </div>
+        </div>
+
+        <!-- DAY TABS -->
+        <div class="day-tab-bar" id="dayTabs"></div>
+
+        <!-- ITINERARY DAYS -->
+        <div id="itinerary-content"></div>
+
+        <!-- ADD ACTIVITY -->
+        <div class="add-activity-form">
+          <h4>+ Add Activity</h4>
+          <div class="add-form-row">
+            <input class="input-field" id="actName" placeholder="Activity name..." style="flex:2;min-width:160px" />
+            <input class="input-field" id="actTime" type="time" value="10:00" style="flex:0 0 100px" />
+            <select class="input-field" id="actType" style="flex:1;min-width:120px">
+              <option value="🍜">🍜 Food</option>
+              <option value="🏛️">🏛️ Attraction</option>
+              <option value="🛍️">🛍️ Shopping</option>
+              <option value="🚆">🚆 Transport</option>
+              <option value="🏨">🏨 Hotel</option>
+              <option value="🎭">🎭 Experience</option>
+            </select>
+          </div>
+          <div class="add-form-row">
+            <input class="input-field" id="actNotes" placeholder="Notes (optional)..." style="flex:1" />
+            <button class="btn btn-primary" style="padding:12px 20px" onclick="addActivity()">Add →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="planner-sidebar">
+        <!-- Trip Summary -->
+        <div class="sidebar-widget">
+          <h3>📊 Trip Summary</h3>
+          <div class="trip-summary-stat"><span>Destination</span><strong>🇯🇵 Japan</strong></div>
+          <div class="trip-summary-stat"><span>Duration</span><strong>10 days</strong></div>
+          <div class="trip-summary-stat"><span>Activities</span><strong id="activity-count">22 planned</strong></div>
+          <div class="trip-summary-stat"><span>Est. Cost</span><strong class="text-gradient">$2,240 / person</strong></div>
+          <div class="trip-summary-stat"><span>Travelers</span><strong>2 Adults</strong></div>
+        </div>
+
+        <!-- Budget -->
+        <div class="sidebar-widget">
+          <h3>💰 Budget Tracker</h3>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.85rem">
+            <span style="color:var(--clr-muted)">Spent / Budget</span>
+            <span><strong class="text-gradient">$1,680</strong> / $2,500</span>
+          </div>
+          <div class="budget-bar"><div class="budget-fill" style="width:67%"></div></div>
+          <p style="font-size:0.75rem;color:var(--clr-muted);margin-top:4px">67% used · $820 remaining</p>
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem"><span>✈️ Flights</span><span>$680</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem"><span>🏨 Hotels</span><span>$620</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem"><span>🍜 Food</span><span>$220</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem"><span>🎭 Activities</span><span>$160</span></div>
+          </div>
+        </div>
+
+        <!-- AI Suggestions -->
+        <div class="sidebar-widget">
+          <h3>🤖 AI Suggestions</h3>
+          <p style="font-size:0.8rem;color:var(--clr-muted);margin-bottom:16px">Based on your itinerary, you might also love:</p>
+          <div>
+            <div class="suggestion-card" onclick="showToast('Added to planner!', 'success')">
+              <img class="suggestion-img" src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=200&q=80" alt="Arashiyama" loading="lazy" />
+              <div class="suggestion-info">
+                <h4>Arashiyama Bamboo</h4>
+                <p>🕐 2-3 hrs · Free · ⭐ 4.9</p>
+                <span class="tag tag-success" style="font-size:0.7rem;margin-top:4px;display:inline-flex">+ Add</span>
+              </div>
+            </div>
+            <div class="suggestion-card" onclick="showToast('Added to planner!', 'success')">
+              <img class="suggestion-img" src="https://images.unsplash.com/photo-1495562569060-2eec283d3391?w=200&q=80" alt="Nishiki" loading="lazy" />
+              <div class="suggestion-info">
+                <h4>Nishiki Market</h4>
+                <p>🕐 1-2 hrs · Free · ⭐ 4.7</p>
+                <span class="tag tag-accent" style="font-size:0.7rem;margin-top:4px;display:inline-flex">+ Add</span>
+              </div>
+            </div>
+            <div class="suggestion-card" onclick="showToast('Added to planner!', 'success')">
+              <img class="suggestion-img" src="https://images.unsplash.com/photo-1526392060635-9d6019884377?w=200&q=80" alt="Tea" loading="lazy" />
+              <div class="suggestion-info">
+                <h4>Tea Ceremony</h4>
+                <p>🕐 1.5 hrs · $35 pp · ⭐ 4.8</p>
+                <span class="tag tag-primary" style="font-size:0.7rem;margin-top:4px;display:inline-flex">+ Add</span>
+              </div>
+            </div>
+          </div>
+          <a href="assistant.html" class="btn btn-ghost" style="width:100%;margin-top:12px;justify-content:center;text-align:center">Get More AI Suggestions 🤖</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+  <script src="js/shared.js"></script>
+  <script>
+  const itineraryData = [
+    { day: 1, city: 'Tokyo', date: 'Apr 10', activities: [
+      { time: '14:00', icon: '✈️', name: 'Arrive at Narita Airport', desc: 'Check in · Luggage pickup · Limousine bus to hotel', color: 'rgba(79,142,247,0.15)' },
+      { time: '16:30', icon: '🏨', name: 'Check in – Shinjuku Grand Hotel', desc: '4-star · City view · Included in package', color: 'rgba(139,92,246,0.15)' },
+      { time: '19:00', icon: '🍜', name: 'Dinner at Ramen Street', desc: 'Tokyo Station B1F · Famous ramen alley · Budget ¥1500', color: 'rgba(249,115,22,0.15)' },
+      { time: '21:00', icon: '🌆', name: 'Shinjuku Night Walk', desc: 'Golden Gai, Omoide Yokocho · Free', color: 'rgba(16,185,129,0.15)' },
+    ]},
+    { day: 2, city: 'Tokyo', date: 'Apr 11', activities: [
+      { time: '09:00', icon: '⛩️', name: 'Senso-ji Temple', desc: 'Asakusa · Arrive early to beat crowds · Free entry', color: 'rgba(249,115,22,0.15)' },
+      { time: '11:00', icon: '🗼', name: 'Tokyo Skytree', desc: '634m tall tower · Observation deck · ¥3100', color: 'rgba(79,142,247,0.15)' },
+      { time: '13:00', icon: '🍣', name: 'Lunch – Tsukiji Outer Market', desc: 'Fresh sushi & seafood · Budget ¥2000', color: 'rgba(16,185,129,0.15)' },
+      { time: '15:00', icon: '🏙️', name: 'Shibuya Crossing & Scramble', desc: 'World\'s busiest intersection · Free', color: 'rgba(79,142,247,0.15)' },
+      { time: '18:00', icon: '🛍️', name: 'Harajuku Shopping', desc: 'Takeshita Street · Unique fashion and crepes', color: 'rgba(139,92,246,0.15)' },
+    ]},
+    { day: 3, city: 'Tokyo', date: 'Apr 12', activities: [
+      { time: '09:00', icon: '🎮', name: 'Akihabara Electric Town', desc: 'Anime, manga, electronics district · Free to explore', color: 'rgba(79,142,247,0.15)' },
+      { time: '12:00', icon: '🌸', name: 'Ueno Park Cherry Blossoms', desc: 'Peak sakura season · Free', color: 'rgba(249,115,22,0.15)' },
+      { time: '15:00', icon: '🏛️', name: 'Tokyo National Museum', desc: 'Japanese art & history · ¥1000', color: 'rgba(139,92,246,0.15)' },
+      { time: '20:00', icon: '🍷', name: 'Rooftop Bar – Park Hyatt', desc: 'Lost in Translation bar · Drinks from ¥1800', color: 'rgba(249,115,22,0.15)' },
+    ]},
+    { day: 4, city: 'Hakone', date: 'Apr 13', activities: [
+      { time: '08:30', icon: '🚆', name: 'Shinkansen to Odawara', desc: '35 min · JR Pass included · ¥2710', color: 'rgba(79,142,247,0.15)' },
+      { time: '11:00', icon: '🗻', name: 'Mt. Fuji View – Lake Ashi', desc: 'On clear days Fuji is visible · Cable car views', color: 'rgba(249,115,22,0.15)' },
+      { time: '14:00', icon: '♨️', name: 'Onsen – Hakone Kowakien', desc: 'Traditional hot spring bath · ¥2500', color: 'rgba(139,92,246,0.15)' },
+    ]},
+    { day: 5, city: 'Kyoto', date: 'Apr 14', activities: [
+      { time: '09:00', icon: '🚄', name: 'Shinkansen to Kyoto', desc: 'Nozomi · 2h 20min · JR Pass included', color: 'rgba(79,142,247,0.15)' },
+      { time: '13:00', icon: '🏯', name: 'Nijo Castle', desc: 'UNESCO World Heritage · ¥1300', color: 'rgba(249,115,22,0.15)' },
+      { time: '16:00', icon: '⛩️', name: 'Fushimi Inari Shrine', desc: '10,000 torii gates · Stunning at dusk · Free', color: 'rgba(249,115,22,0.15)' },
+      { time: '19:00', icon: '🍱', name: 'Kaiseki Dinner – Gion', desc: 'Traditional multi-course · Book in advance · ¥8000', color: 'rgba(16,185,129,0.15)' },
+    ]},
+  ];
+
+  let currentDay = 1;
+  const tabBar = document.getElementById('dayTabs');
+  const content = document.getElementById('itinerary-content');
+
+  function buildTabs() {
+    tabBar.innerHTML = itineraryData.map(d =>
+      `<div class="day-tab ${d.day===currentDay?'active':''}" onclick="switchDay(${d.day})">
+        Day ${d.day} · ${d.city}<br><span style="font-size:0.72rem;opacity:0.7">${d.date}</span>
+      </div>`
+    ).join('') + `<div class="day-tab" onclick="showToast('Days 6-10 loading...', 'info')">Days 6-10 ↓</div>`;
+  }
+
+  function switchDay(n) {
+    currentDay = n;
+    buildTabs();
+    renderDay();
+  }
+
+  function renderDay() {
+    const day = itineraryData.find(d => d.day === currentDay);
+    if (!day) return;
+    content.innerHTML = `
+      <div class="day-header">
+        <h3>📅 Day ${day.day} — ${day.city} <span style="color:var(--clr-muted);font-size:0.85rem;font-weight:400">${day.date}</span></h3>
+        <button class="btn btn-ghost" style="font-size:0.8rem;padding:8px 14px" onclick="showToast('Day duplicated!', 'success')">Duplicate Day</button>
+      </div>
+      <div id="activities-list">
+        ${day.activities.map((a,i) => `
+          <div class="activity-item" draggable="true">
+            <div class="activity-time">${a.time}</div>
+            <div class="activity-icon" style="background:${a.color}">${a.icon}</div>
+            <div class="activity-info" style="flex:1">
+              <h4>${a.name}</h4>
+              <p>${a.desc}</p>
+            </div>
+            <div class="activity-actions">
+              <button class="act-btn" onclick="showToast('Activity edited!', 'info')">Edit</button>
+              <button class="act-btn del" onclick="this.closest('.activity-item').remove();showToast('Activity removed', 'info')">✕</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function addActivity() {
+    const name = document.getElementById('actName').value;
+    const time = document.getElementById('actTime').value;
+    const icon = document.getElementById('actType').value;
+    if (!name) { showToast('Please enter an activity name', 'error'); return; }
+    const list = document.getElementById('activities-list');
+    const item = document.createElement('div');
+    item.className = 'activity-item';
+    item.innerHTML = `
+      <div class="activity-time">${time}</div>
+      <div class="activity-icon" style="background:rgba(79,142,247,0.15)">${icon}</div>
+      <div class="activity-info" style="flex:1"><h4>${name}</h4><p>Custom activity added</p></div>
+      <div class="activity-actions">
+        <button class="act-btn" onclick="showToast('Edited!', 'info')">Edit</button>
+        <button class="act-btn del" onclick="this.closest('.activity-item').remove()">✕</button>
+      </div>`;
+    list.appendChild(item);
+    document.getElementById('actName').value = '';
+    showToast('✅ Activity added to your plan!', 'success');
+  }
+
+  function exportPlan() { showToast('📄 Preparing PDF export...', 'info'); setTimeout(() => showToast('✅ PDF ready! (Demo)', 'success'), 1500); }
+  function sharePlan() {
+    navigator.clipboard?.writeText(window.location.href).then(() => showToast('🔗 Link copied to clipboard!', 'success')).catch(() => showToast('🔗 Share link: firevoyage.com/plan/JP2026', 'info'));
+  }
+
+  buildTabs();
+  renderDay();
+  </script>
+</body>
+</html>

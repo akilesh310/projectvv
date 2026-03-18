@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookings – FireVoyage</title>
+  <meta name="description" content="Manage your travel bookings — flights, hotels, and experiences all in one place." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    .tabs-bar { display: flex; gap: 4px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-full); padding: 4px; width: fit-content; margin-bottom: 32px; }
+    .tab-btn { padding: 10px 24px; border-radius: var(--radius-full); font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--clr-muted); transition: all var(--dur-base); }
+    .tab-btn.active { background: var(--clr-primary); color: white; }
+    .tab-btn:hover:not(.active) { color: var(--clr-text); }
+
+    .booking-card-full {
+      background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-xl);
+      overflow: hidden; margin-bottom: 20px; transition: all var(--dur-base);
+    }
+    .booking-card-full:hover { border-color: rgba(79,142,247,0.3); box-shadow: var(--shadow-sm); }
+    .bk-header { padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--glass-border); flex-wrap: wrap; gap: 12px; }
+    .bk-ref { font-size: 0.75rem; color: var(--clr-muted); }
+    .bk-status { padding: 6px 14px; border-radius: var(--radius-full); font-size: 0.78rem; font-weight: 700; }
+    .bk-confirmed { background: rgba(16,185,129,0.15); color: var(--clr-success); }
+    .bk-pending { background: rgba(245,158,11,0.15); color: var(--clr-warning); }
+    .bk-cancelled { background: rgba(239,68,68,0.12); color: var(--clr-danger); }
+    .bk-body { display: flex; gap: 20px; padding: 20px 24px; flex-wrap: wrap; align-items: center; }
+    .bk-img { width: 90px; height: 90px; border-radius: var(--radius-md); object-fit: cover; flex-shrink: 0; }
+    .bk-detail { flex: 1; min-width: 200px; }
+    .bk-detail h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .bk-meta-row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 8px; }
+    .bk-meta { font-size: 0.8rem; color: var(--clr-muted); display: flex; align-items: center; gap: 4px; }
+    .bk-actions { display: flex; gap: 10px; flex-wrap: wrap; flex-shrink: 0; }
+
+    .new-booking-form { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: 32px; }
+    .new-booking-form h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 24px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .booking-type-select { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+    .btype-btn { padding: 12px 20px; border-radius: var(--radius-lg); border: 1px solid var(--glass-border); cursor: pointer; transition: all var(--dur-base); text-align: center; flex: 1; min-width: 100px; }
+    .btype-btn:hover, .btype-btn.active { border-color: var(--clr-primary); background: rgba(79,142,247,0.1); }
+    .btype-btn span { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+    .btype-btn p { font-size: 0.8rem; font-weight: 600; }
+
+    @media(max-width: 640px) { .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; } .bk-actions { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder" data-active="bookings"></div>
+
+  <section class="page-hero-sm">
+    <div class="bg-particles" data-count="12"></div>
+    <div class="container">
+      <div class="badge" style="margin-bottom:16px">💳 Booking Management</div>
+      <h1 class="fade-in">My <span class="text-gradient">Bookings</span></h1>
+      <p class="fade-in" style="transition-delay:0.1s">All your trips, hotels, and experiences in one dashboard.</p>
+    </div>
+  </section>
+
+  <section style="padding:0 0 100px">
+    <div class="container">
+      <div class="tabs-bar fade-in">
+        <div class="tab-btn active" onclick="switchTab('all', this)">All Bookings</div>
+        <div class="tab-btn" onclick="switchTab('upcoming', this)">Upcoming 🗓️</div>
+        <div class="tab-btn" onclick="switchTab('past', this)">Past ✅</div>
+        <div class="tab-btn" onclick="switchTab('new', this)">+ New Booking</div>
+      </div>
+
+      <!-- BOOKING CARDS -->
+      <div id="bookings-list">
+        <!-- Upcoming bookings -->
+        <div class="booking-card-full fade-in" data-status="upcoming">
+          <div class="bk-header">
+            <div>
+              <div class="bk-ref">Booking ref: FV-2026-JPY-001 · 🇯🇵 Japan</div>
+              <div style="font-size:0.9rem;font-weight:700;margin-top:4px">Tokyo & Kyoto Adventure</div>
+            </div>
+            <span class="bk-status bk-confirmed">✅ Confirmed</span>
+          </div>
+          <div class="bk-body">
+            <img class="bk-img" src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=200&q=80" alt="Japan" loading="lazy" />
+            <div class="bk-detail">
+              <h3>✈️ Tokyo + Kyoto Package</h3>
+              <div class="bk-meta-row">
+                <span class="bk-meta">📅 Apr 10 – Apr 20, 2026</span>
+                <span class="bk-meta">👥 2 Adults</span>
+                <span class="bk-meta">🏨 3 Hotels</span>
+                <span class="bk-meta">⏳ 32 days away</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:20px;margin-top:8px">
+                <span style="font-size:1.1rem;font-weight:800;color:var(--clr-primary)">$4,480</span>
+                <span class="tag tag-success">✓ Paid in full</span>
+                <span class="tag tag-primary">Free cancellation until Apr 3</span>
+              </div>
+            </div>
+            <div class="bk-actions">
+              <button class="btn btn-ghost" style="font-size:0.82rem;padding:10px 16px" onclick="showToast('📃 Downloading vouchers...', 'info')">📄 Vouchers</button>
+              <a href="planner.html" class="btn btn-ghost" style="font-size:0.82rem;padding:10px 16px">📋 View Plan</a>
+              <button class="btn btn-outline" style="font-size:0.82rem;padding:10px 16px;color:var(--clr-danger);border-color:rgba(239,68,68,0.3)" onclick="cancelBooking(this)">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-card-full fade-in" data-status="upcoming">
+          <div class="bk-header">
+            <div>
+              <div class="bk-ref">Booking ref: FV-2026-MLD-042 · 🇲🇻 Maldives</div>
+              <div style="font-size:0.9rem;font-weight:700;margin-top:4px">Maldives Honeymoon</div>
+            </div>
+            <span class="bk-status bk-pending">⏳ Pending Confirmation</span>
+          </div>
+          <div class="bk-body">
+            <img class="bk-img" src="https://images.unsplash.com/photo-1512100356356-de1b84283e18?w=200&q=80" alt="Maldives" loading="lazy" />
+            <div class="bk-detail">
+              <h3>🏝️ Overwater Bungalow – 7 Nights</h3>
+              <div class="bk-meta-row">
+                <span class="bk-meta">📅 Jul 15 – Jul 22, 2026</span>
+                <span class="bk-meta">👥 2 Adults</span>
+                <span class="bk-meta">🏠 Overwater Villa</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:20px;margin-top:8px">
+                <span style="font-size:1.1rem;font-weight:800;color:var(--clr-primary)">$5,200</span>
+                <span class="tag tag-accent">⏳ Awaiting hotel confirmation</span>
+              </div>
+            </div>
+            <div class="bk-actions">
+              <button class="btn btn-ghost" style="font-size:0.82rem;padding:10px 16px" onclick="showToast('📧 Support contacted!', 'success')">📞 Contact Support</button>
+              <button class="btn btn-primary" style="font-size:0.82rem;padding:10px 16px" onclick="showToast('💳 Complete payment →', 'info')">💳 Complete Payment</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Past booking -->
+        <div class="booking-card-full fade-in" data-status="past" style="opacity:0.8">
+          <div class="bk-header">
+            <div>
+              <div class="bk-ref">Booking ref: FV-2025-BAL-118 · 🇮🇩 Indonesia</div>
+              <div style="font-size:0.9rem;font-weight:700;margin-top:4px">Bali Solo Trip</div>
+            </div>
+            <span class="bk-status bk-confirmed" style="background:rgba(255,255,255,0.05);color:var(--clr-muted)">✓ Completed</span>
+          </div>
+          <div class="bk-body">
+            <img class="bk-img" src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=200&q=80" alt="Bali" loading="lazy" />
+            <div class="bk-detail">
+              <h3>🌊 Bali Explorer Package – 10 Days</h3>
+              <div class="bk-meta-row">
+                <span class="bk-meta">📅 Oct 5 – Oct 15, 2025</span>
+                <span class="bk-meta">👤 Solo</span>
+                <span class="bk-meta">🏨 2 Resorts</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
+                <span style="font-size:1.1rem;font-weight:800;color:var(--clr-muted)">$1,290</span>
+                <span class="tag tag-success">✓ Completed</span>
+                <div class="stars" style="font-size:0.85rem">★★★★★</div>
+              </div>
+            </div>
+            <div class="bk-actions">
+              <button class="btn btn-ghost" style="font-size:0.82rem;padding:10px 16px" onclick="showToast('📄 Invoice downloaded!', 'success')">📄 Invoice</button>
+              <button class="btn btn-primary" style="font-size:0.82rem;padding:10px 16px" onclick="showToast('💕 Added to wishlist!', 'success')">Re-book ↺</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW BOOKING FORM -->
+      <div id="new-booking-section" style="display:none" class="fade-in">
+        <div class="new-booking-form">
+          <h3>✈️ New Booking</h3>
+          <div class="booking-type-select">
+            <div class="btype-btn active" onclick="setType(this)"><span>✈️</span><p>Flight</p></div>
+            <div class="btype-btn" onclick="setType(this)"><span>🏨</span><p>Hotel</p></div>
+            <div class="btype-btn" onclick="setType(this)"><span>📦</span><p>Package</p></div>
+            <div class="btype-btn" onclick="setType(this)"><span>🎭</span><p>Experience</p></div>
+            <div class="btype-btn" onclick="setType(this)"><span>🚗</span><p>Transfer</p></div>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:16px">
+            <div class="input-group"><label>From</label><input class="input-field" placeholder="Origin city or airport..." /></div>
+            <div class="input-group"><label>To</label><input class="input-field" placeholder="Destination city..." /></div>
+          </div>
+          <div class="form-grid-3" style="margin-bottom:16px">
+            <div class="input-group"><label>Departure</label><input class="input-field" type="date" /></div>
+            <div class="input-group"><label>Return</label><input class="input-field" type="date" /></div>
+            <div class="input-group"><label>Travelers</label><select class="input-field"><option>1 Adult</option><option selected>2 Adults</option><option>2 Adults + 1 Child</option><option>Group</option></select></div>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:24px">
+            <div class="input-group"><label>Budget (per person)</label><select class="input-field"><option>Under $500</option><option selected>$500-$1,500</option><option>$1,500-$3,000</option><option>$3,000+</option></select></div>
+            <div class="input-group"><label>Accommodation type</label><select class="input-field"><option>Hotel (3-4 star)</option><option>Luxury Resort (5 star)</option><option>Hostel/Budget</option><option>Airbnb/Apartment</option></select></div>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-primary" style="flex:1" onclick="searchBookings()">🔍 Search Availability</button>
+            <a href="assistant.html" class="btn btn-ghost" style="flex:0 0 auto">🤖 AI Help</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+  <script src="js/shared.js"></script>
+  <script>
+  function switchTab(tab, el) {
+    document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const list = document.getElementById('bookings-list');
+    const newForm = document.getElementById('new-booking-section');
+    if (tab === 'new') { list.style.display = 'none'; newForm.style.display = 'block'; return; }
+    list.style.display = 'block'; newForm.style.display = 'none';
+    document.querySelectorAll('[data-status]').forEach(c => {
+      if (tab === 'all') c.style.display = 'block';
+      else c.style.display = c.dataset.status === tab ? 'block' : 'none';
+    });
+  }
+  function setType(el) {
+    document.querySelectorAll('.btype-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function cancelBooking(btn) {
+    if (confirm('Cancel this booking? Cancellation policy may apply.')) {
+      btn.closest('.booking-card-full').querySelector('.bk-status').textContent = '❌ Cancelled';
+      btn.closest('.booking-card-full').querySelector('.bk-status').className = 'bk-status bk-cancelled';
+      showToast('Booking cancelled. Refund in 5-7 days.', 'info');
+    }
+  }
+  function searchBookings() {
+    showToast('🔍 Searching best deals...', 'info');
+    setTimeout(() => showToast('✅ 24 options found! Showing best match.', 'success'), 1800);
+  }
+  </script>
+</body>
+</html>

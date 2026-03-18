@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FireVoyage – Discover the World's Most Breathtaking Destinations</title>
+  <meta name="description" content="Plan your perfect trip with FireVoyage. Explore thousands of destinations, book experiences, and travel with confidence using our AI-powered platform." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    /* ── HERO ─────────────────────────────────────────── */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center; overflow: hidden;
+      background: var(--grad-hero);
+    }
+    #hero-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      opacity: 0.6;
+    }
+    .hero-glow-1 { width: 600px; height: 600px; background: rgba(79,142,247,0.15); top: -100px; right: -100px; animation-duration: 8s; }
+    .hero-glow-2 { width: 400px; height: 400px; background: rgba(139,92,246,0.12); bottom: 100px; left: -50px; animation-duration: 10s; animation-delay: -3s; }
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 140px 0 100px;
+      max-width: 740px;
+    }
+    .hero-eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+    .hero-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--clr-primary); animation: pulse-dot 2s ease-in-out infinite; }
+    @keyframes pulse-dot { 0%,100%{box-shadow:0 0 0 0 rgba(79,142,247,0.4)} 50%{box-shadow:0 0 0 10px transparent} }
+    .hero-eyebrow span { font-size: 0.8rem; color: var(--clr-primary); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+    .hero h1 {
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 900; line-height: 1.08; margin-bottom: 24px;
+      letter-spacing: -0.02em;
+    }
+    .hero h1 .highlight { position: relative; display: inline-block; }
+    .hero h1 .highlight::after {
+      content: ''; position: absolute; bottom: 4px; left: 0; right: 0; height: 4px;
+      background: var(--grad-primary); border-radius: 2px;
+    }
+    .hero p { font-size: 1.15rem; color: var(--clr-muted); margin-bottom: 40px; max-width: 560px; line-height: 1.7; }
+    .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 60px; }
+    .hero-stats { display: flex; gap: 40px; flex-wrap: wrap; }
+    .hero-stat-divider { width: 1px; background: var(--glass-border); }
+
+    /* SEARCH HERO */
+    .hero-search {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 8px;
+      backdrop-filter: blur(24px);
+      display: flex; flex-wrap: wrap; gap: 4px;
+      margin-bottom: 24px;
+      max-width: 680px;
+    }
+    .hero-search-field {
+      flex: 1; min-width: 160px;
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 18px; border-radius: var(--radius-lg);
+    }
+    .hero-search-field:hover { background: rgba(255,255,255,0.05); }
+    .hero-search-field .hs-icon { color: var(--clr-primary); font-size: 1rem; }
+    .hero-search-field input {
+      flex: 1; background: transparent; border: none; color: var(--clr-text);
+      font-size: 0.9rem;
+    }
+    .hero-search-field input::placeholder { color: var(--clr-muted); }
+    .hero-search-field .hs-label { font-size: 0.72rem; color: var(--clr-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .hs-divider { width: 1px; background: var(--glass-border); align-self: stretch; margin: 10px 0; }
+    .hs-btn { padding: 14px 28px; white-space: nowrap; align-self: center; }
+
+    /* ── FLOATING CARDS ──────────────────────────────── */
+    .hero-visuals { position: absolute; right: 0; top: 0; bottom: 0; width: 50%; display: flex; align-items: center; pointer-events: none; z-index: 1; }
+    .float-card {
+      position: absolute; padding: 16px 20px;
+      background: rgba(13,22,48,0.85); backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border); border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md); display: flex; align-items: center; gap: 12px;
+    }
+    .fc-1 { top: 22%; right: 10%; animation: float-1 4s ease-in-out infinite; }
+    .fc-2 { bottom: 28%; right: 20%; animation: float-2 5s ease-in-out infinite; }
+    .fc-3 { top: 55%; right: 5%; animation: float-1 6s ease-in-out infinite; animation-delay: -2s; }
+    @keyframes float-1 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
+    @keyframes float-2 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(14px)} }
+    .fc-emoji { font-size: 1.8rem; }
+    .fc-text h4 { font-size: 0.85rem; font-weight: 700; }
+    .fc-text p { font-size: 0.75rem; color: var(--clr-muted); }
+
+    /* ── DESTINATIONS SECTION ──────────────────────── */
+    .dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 28px; }
+
+    /* ── FEATURES ──────────────────────────────────── */
+    .features-section { background: var(--clr-bg-2); }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+
+    /* ── PROMO BANNER ──────────────────────────────── */
+    .promo-banner {
+      position: relative; overflow: hidden; border-radius: var(--radius-xl);
+      padding: 80px 60px;
+      background: linear-gradient(135deg, #0d1630 0%, #111c3d 100%);
+      border: 1px solid var(--glass-border);
+      display: flex; align-items: center; gap: 60px;
+    }
+    .promo-banner::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(79,142,247,0.15) 0%, transparent 60%);
+    }
+    .promo-text { flex: 1; position: relative; z-index: 1; }
+    .promo-text h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 800; line-height: 1.2; margin-bottom: 16px; }
+    .promo-text p { color: var(--clr-muted); font-size: 1rem; margin-bottom: 28px; }
+    .promo-visual { position: relative; z-index: 1; font-size: 8rem; line-height: 1; animation: float-1 4s ease-in-out infinite; }
+
+    /* ── AI PREVIEW ────────────────────────────────── */
+    .ai-preview {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl); padding: 32px; max-width: 560px;
+    }
+    .ai-preview-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .ai-status { width: 8px; height: 8px; border-radius: 50%; background: var(--clr-success); box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+    .ai-messages { display: flex; flex-direction: column; gap: 16px; }
+
+    /* ── TESTIMONIALS ──────────────────────────────── */
+    .testimonials-section { background: var(--clr-bg-2); }
+    .testimonials-track { display: flex; gap: 24px; overflow: hidden; position: relative; }
+    .testimonials-track::after {
+      content:''; position:absolute; right:0; top:0; bottom:0; width:60px;
+      background:linear-gradient(to left, var(--clr-bg-2), transparent);
+      pointer-events:none;
+    }
+    .testimonial-card {
+      flex: 0 0 340px; padding: 28px; border-radius: var(--radius-lg);
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      backdrop-filter: var(--glass-blur);
+    }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+    .testimonial-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--grad-primary); display: flex; align-items: center;
+      justify-content: center; font-size: 1.1rem; font-weight: 700; color: white;
+    }
+    .testimonial-name { font-weight: 600; font-size: 0.9rem; }
+    .testimonial-loc { font-size: 0.78rem; color: var(--clr-muted); }
+
+    /* ── NEWSLETTER ─────────────────────────────────── */
+    .newsletter-section {
+      background: radial-gradient(ellipse at center, rgba(79,142,247,0.08) 0%, transparent 70%);
+      border-top: 1px solid var(--clr-border); border-bottom: 1px solid var(--clr-border);
+    }
+    .newsletter-form { display: flex; gap: 12px; max-width: 480px; margin: 32px auto 0; flex-wrap: wrap; }
+    .newsletter-form input { flex: 1; min-width: 220px; padding: 14px 20px; border-radius: var(--radius-full); background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--clr-text); }
+    .newsletter-form input::placeholder { color: var(--clr-muted); }
+
+    /* RESPONSIVE */
+    @media(max-width:1024px) { .hero-visuals { display: none; } }
+    @media(max-width:768px) {
+      .hero { min-height: auto; }
+      .hero-content { padding: 120px 0 70px; }
+      .promo-banner { flex-direction: column; padding: 40px 28px; text-align:center; }
+      .promo-visual { margin: 0 auto; }
+      .hero-stats { gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <div id="nav-placeholder" data-active="home"></div>
+
+  <!-- ── HERO ─────────────────────────────────────────── -->
+  <section class="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="stars-bg" data-count="100"></div>
+    <div class="orb hero-glow-1"></div>
+    <div class="orb hero-glow-2"></div>
+    <div class="bg-particles" data-count="30"></div>
+
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-eyebrow fade-in">
+          <div class="hero-dot"></div>
+          <span>✨ AI-Powered Travel Platform</span>
+        </div>
+
+        <h1 class="fade-in" style="transition-delay:0.1s">
+          Explore the World<br>
+          with <span class="highlight text-gradient">Confidence</span><br>
+          & Wonder
+        </h1>
+
+        <p class="fade-in" style="transition-delay:0.2s">
+          Discover extraordinary destinations, craft perfect itineraries, and travel seamlessly — powered by AI that understands your unique travel style.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="hero-search fade-in" style="transition-delay:0.3s">
+          <div class="hero-search-field">
+            <span class="hs-icon">📍</span>
+            <div>
+              <div class="hs-label">Where</div>
+              <input type="text" placeholder="Search destinations..." id="heroSearch" />
+            </div>
+          </div>
+          <div class="hs-divider"></div>
+          <div class="hero-search-field">
+            <span class="hs-icon">📅</span>
+            <div>
+              <div class="hs-label">When</div>
+              <input type="text" placeholder="Add dates" />
+            </div>
+          </div>
+          <div class="hs-divider"></div>
+          <div class="hero-search-field">
+            <span class="hs-icon">👥</span>
+            <div>
+              <div class="hs-label">Travelers</div>
+              <input type="text" placeholder="1 person" value="2 guests" />
+            </div>
+          </div>
+          <a href="explore.html" class="btn btn-primary hs-btn">🔍 Search</a>
+        </div>
+
+        <div class="hero-cta fade-in" style="transition-delay:0.35s">
+          <span style="font-size:0.8rem;color:var(--clr-muted)">Popular:</span>
+          <a href="explore.html?q=Tokyo" class="tag tag-primary">🗼 Tokyo</a>
+          <a href="explore.html?q=Bali" class="tag tag-success">🌊 Bali</a>
+          <a href="explore.html?q=Paris" class="tag tag-accent">🗼 Paris</a>
+          <a href="explore.html?q=Santorini" class="tag tag-purple">🇬🇷 Santorini</a>
+        </div>
+
+        <!-- Stats -->
+        <div class="hero-stats fade-in" style="transition-delay:0.45s">
+          <div class="stat-item">
+            <div class="stat-number"><span data-counter="2500000">0</span>+</div>
+            <div class="stat-label">Happy Travelers</div>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-number"><span data-counter="8500">0</span>+</div>
+            <div class="stat-label">Destinations</div>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-number"><span data-counter="195">0</span>+</div>
+            <div class="stat-label">Countries</div>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-number">4.9 ⭐</div>
+            <div class="stat-label">Average Rating</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating cards -->
+    <div class="hero-visuals">
+      <div class="float-card fc-1">
+        <div class="fc-emoji">🏝️</div>
+        <div class="fc-text">
+          <h4>Bali, Indonesia</h4>
+          <p>⭐ 4.9 · From $899</p>
+        </div>
+      </div>
+      <div class="float-card fc-2">
+        <div class="fc-emoji">✅</div>
+        <div class="fc-text">
+          <h4>Booking Confirmed!</h4>
+          <p>Paris · Apr 15–22</p>
+        </div>
+      </div>
+      <div class="float-card fc-3">
+        <div class="fc-emoji">🤖</div>
+        <div class="fc-text">
+          <h4>AI Suggestion</h4>
+          <p>Kyoto in Autumn →</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FEATURES ───────────────────────────────────────── -->
+  <section class="section features-section">
+    <div class="container">
+      <div class="section-header fade-in">
+        <div class="badge" style="margin-bottom:16px">🚀 Everything You Need</div>
+        <h2>Travel Smarter.<br><span class="text-gradient">Not Harder.</span></h2>
+        <p>All-in-one travel platform combining AI intelligence, real-time data, and seamless booking.</p>
+      </div>
+      <div class="features-grid" data-stagger>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🤖</div>
+          <h3>AI Trip Planner</h3>
+          <p>Our AI crafts personalized itineraries based on your interests, budget, and travel style in seconds.</p>
+          <a href="assistant.html" class="btn btn-ghost" style="margin-top:16px; padding:10px 20px; font-size:0.85rem">Try AI Assistant →</a>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🗺️</div>
+          <h3>Interactive Maps</h3>
+          <p>Explore destinations with rich interactive maps, nearby attractions, restaurants, and hidden gems.</p>
+          <a href="explore.html" class="btn btn-ghost" style="margin-top:16px; padding:10px 20px; font-size:0.85rem">Explore Now →</a>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">📋</div>
+          <h3>Smart Itinerary</h3>
+          <p>Build day-by-day travel plans with drag-and-drop simplicity. Never miss a must-see moment.</p>
+          <a href="planner.html" class="btn btn-ghost" style="margin-top:16px; padding:10px 20px; font-size:0.85rem">Start Planning →</a>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🚨</div>
+          <h3>Emergency Assistance</h3>
+          <p>24/7 real-time support for travel emergencies, visa issues, medical needs, and local consulates.</p>
+          <a href="assistance.html" class="btn btn-ghost" style="margin-top:16px; padding:10px 20px; font-size:0.85rem">Learn More →</a>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">💳</div>
+          <h3>Easy Bookings</h3>
+          <p>Book flights, hotels, and experiences all in one place with secure payments and instant confirmations.</p>
+          <a href="bookings.html" class="btn btn-ghost" style="margin-top:16px; padding:10px 20px; font-size:0.85rem">Book Now →</a>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🌐</div>
+          <h3>Offline Access</h3>
+          <p>Access your plans, maps, and emergency info even without internet. Travel worry-free anywhere.</p>
+          <a href="assistant.html" class="btn btn-ghost" style="margin-top:16px; padding:10px 20px; font-size:0.85rem">Get App →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── POPULAR DESTINATIONS ───────────────────────────── -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header fade-in">
+        <div class="badge" style="margin-bottom:16px">🌍 Trending Now</div>
+        <h2>Popular <span class="text-gradient">Destinations</span></h2>
+        <p>Handpicked destinations loved by millions of travelers. From serene beaches to vibrant cities.</p>
+      </div>
+      <div class="dest-grid" data-stagger id="dest-grid">
+        <!-- Cards dynamically generated by JS below -->
+      </div>
+      <div style="text-align:center;margin-top:48px" class="fade-in">
+        <a href="explore.html" class="btn btn-outline" style="padding:16px 40px">View All Destinations 🌏</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── AI PREVIEW ─────────────────────────────────────── -->
+  <section class="section features-section">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center" class="ai-layout">
+        <div class="fade-in-left">
+          <div class="badge" style="margin-bottom:20px">🤖 Powered by AI</div>
+          <h2 style="font-size:clamp(2rem,3.5vw,3rem);font-weight:800;line-height:1.15;margin-bottom:20px">
+            Your Personal<br><span class="text-gradient">Travel Genius</span>
+          </h2>
+          <p style="color:var(--clr-muted);margin-bottom:28px;line-height:1.8">
+            Ask anything. Get real-time recommendations for hotels, restaurants, activities — all tailored to your preferences, budget, and travel style.
+          </p>
+          <ul style="display:flex;flex-direction:column;gap:14px;margin-bottom:32px">
+            <li style="display:flex;align-items:center;gap:10px;font-size:0.9rem">
+              <span style="color:var(--clr-success);font-size:1.2rem">✓</span>
+              Personalized itinerary generation in 30 seconds
+            </li>
+            <li style="display:flex;align-items:center;gap:10px;font-size:0.9rem">
+              <span style="color:var(--clr-success);font-size:1.2rem">✓</span>
+              Local tips from millions of authentic traveler reviews
+            </li>
+            <li style="display:flex;align-items:center;gap:10px;font-size:0.9rem">
+              <span style="color:var(--clr-success);font-size:1.2rem">✓</span>
+              Real-time weather, events & safety information
+            </li>
+            <li style="display:flex;align-items:center;gap:10px;font-size:0.9rem">
+              <span style="color:var(--clr-success);font-size:1.2rem">✓</span>
+              24/7 support in 40+ languages
+            </li>
+          </ul>
+          <a href="assistant.html" class="btn btn-primary">Chat with AI 🤖</a>
+        </div>
+
+        <div class="fade-in">
+          <div class="ai-preview">
+            <div class="ai-preview-header">
+              <span style="font-size:1.5rem">🤖</span>
+              <div>
+                <div style="font-weight:700;font-size:0.95rem">FireVoyage AI Assistant</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--clr-muted)">
+                  <div class="ai-status"></div> Online · Always ready
+                </div>
+              </div>
+            </div>
+            <div class="ai-messages" id="ai-preview-messages">
+              <div class="chat-msg">
+                <div class="chat-avatar ai-av">🤖</div>
+                <div class="chat-bubble ai-bubble">Welcome! I'm your AI travel companion. Where would you like to explore? 🌎</div>
+              </div>
+              <div class="chat-msg user-msg">
+                <div class="chat-avatar user-av">😊</div>
+                <div class="chat-bubble user-bubble">I want to visit Japan for 10 days in April with a mid-range budget</div>
+              </div>
+              <div class="chat-msg">
+                <div class="chat-avatar ai-av">🤖</div>
+                <div class="chat-bubble ai-bubble">
+                  Perfect choice! April is cherry blossom season 🌸 Here's your 10-day Japan itinerary:<br><br>
+                  <strong>Days 1-3:</strong> Tokyo (Shinjuku, Shibuya, Akihabara)<br>
+                  <strong>Days 4-5:</strong> Nikko Day Trip + Hakone<br>
+                  <strong>Days 6-8:</strong> Kyoto (Arashiyama, Fushimi Inari)<br>
+                  <strong>Days 9-10:</strong> Osaka + Nara<br><br>
+                  Estimated budget: $1,800–$2,400 all-inclusive ✈️
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:20px;display:flex;gap:8px">
+              <input class="input-field" placeholder="Ask about any destination..." id="heroAiInput" style="flex:1;border-radius:var(--radius-full);padding:12px 18px" />
+              <a href="assistant.html" class="btn btn-primary" style="padding:12px 20px;border-radius:var(--radius-full)">→</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PROMO BANNER ───────────────────────────────────── -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="promo-banner fade-in">
+        <div class="promo-text">
+          <div class="badge" style="margin-bottom:20px">🔥 Limited Time Offer</div>
+          <h2>Get 25% OFF Your<br><span class="text-gradient-accent">First Booking</span></h2>
+          <p>Sign up today and unlock exclusive deals, early access to flash sales, and your personal AI travel concierge.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <a href="signup.html" class="btn btn-accent">Create Free Account →</a>
+            <a href="explore.html" class="btn btn-outline">Browse Deals</a>
+          </div>
+        </div>
+        <div class="promo-visual">🌅</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TESTIMONIALS ───────────────────────────────────── -->
+  <section class="section testimonials-section">
+    <div class="container">
+      <div class="section-header fade-in">
+        <div class="badge" style="margin-bottom:16px">💬 Traveler Stories</div>
+        <h2>What Our <span class="text-gradient">Travelers</span> Say</h2>
+        <p>Real reviews from real adventures. Join millions of happy travelers.</p>
+      </div>
+      <div class="testimonials-track" id="testimonials-track">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ── NEWSLETTER ─────────────────────────────────────── -->
+  <section class="section-sm newsletter-section">
+    <div class="container" style="text-align:center">
+      <div class="section-header fade-in" style="margin-bottom:0">
+        <div class="badge" style="margin-bottom:16px">📩 Stay Updated</div>
+        <h2>Never Miss a <span class="text-gradient">Great Deal</span></h2>
+        <p>Get personalized travel inspiration, exclusive deals and tips delivered to your inbox.</p>
+      </div>
+      <div class="newsletter-form fade-in">
+        <input type="email" placeholder="Enter your email address..." id="newsletterEmail" />
+        <button class="btn btn-primary" onclick="subscribeNewsletter()">Subscribe 🚀</button>
+      </div>
+      <p style="font-size:0.78rem;color:var(--clr-muted);margin-top:12px">📧 No spam, ever. Unsubscribe anytime.</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div id="footer-placeholder"></div>
+
+  <!-- SHARED JS -->
+  <script src="js/shared.js"></script>
+
+  <script>
+  // ── HERO CANVAS ANIMATION ──────────────────────────────
+  (function() {
+    const canvas = document.getElementById('hero-canvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [];
+
+    function resize() {
+      w = canvas.width = canvas.offsetWidth;
+      h = canvas.height = canvas.offsetHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    class P {
+      constructor() { this.reset(); }
+      reset() {
+        this.x = Math.random() * w;
+        this.y = Math.random() * h;
+        this.r = Math.random() * 1.5 + 0.3;
+        this.vx = (Math.random() - 0.5) * 0.4;
+        this.vy = (Math.random() - 0.5) * 0.4;
+        this.alpha = Math.random() * 0.5 + 0.1;
+        this.color = Math.random() > 0.5 ? '#4f8ef7' : '#8b5cf6';
+      }
+      update() {
+        this.x += this.vx; this.y += this.vy;
+        if (this.x < 0 || this.x > w || this.y < 0 || this.y > h) this.reset();
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < 120; i++) particles.push(new P());
+
+    function drawConnections() {
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < 100) {
+            ctx.save();
+            ctx.strokeStyle = `rgba(79,142,247,${0.15 * (1 - dist/100)})`;
+            ctx.lineWidth = 0.5;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, w, h);
+      particles.forEach(p => { p.update(); p.draw(); });
+      drawConnections();
+      requestAnimationFrame(animate);
+    }
+    animate();
+  })();
+
+  // ── DESTINATION DATA ───────────────────────────────────
+  const destinations = [
+    { name: 'Santorini', country: 'Greece', emoji: '🇬🇷', price: '$1,299', rating: 4.9, reviews: '12.4k', tag: 'Romantic', tagClass: 'tag-purple', img: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=400&q=80' },
+    { name: 'Kyoto', country: 'Japan', emoji: '🇯🇵', price: '$1,099', rating: 4.9, reviews: '18.2k', tag: 'Cultural', tagClass: 'tag-accent', img: 'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=400&q=80' },
+    { name: 'Bali', country: 'Indonesia', emoji: '🇮🇩', price: '$799', rating: 4.8, reviews: '24.1k', tag: 'Trending', tagClass: 'tag-success', img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=400&q=80' },
+    { name: 'Maldives', country: 'Maldives', emoji: '🇲🇻', price: '$2,499', rating: 5.0, reviews: '8.7k', tag: 'Luxury', tagClass: 'tag-primary', img: 'https://images.unsplash.com/photo-1512100356356-de1b84283e18?w=400&q=80' },
+    { name: 'Paris', country: 'France', emoji: '🇫🇷', price: '$1,450', rating: 4.8, reviews: '32.0k', tag: 'Classic', tagClass: 'tag-accent', img: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&q=80' },
+    { name: 'Dubai', country: 'UAE', emoji: '🇦🇪', price: '$1,650', rating: 4.7, reviews: '16.5k', tag: 'Modern', tagClass: 'tag-primary', img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&q=80' },
+  ];
+
+  function buildDestCards() {
+    const grid = document.getElementById('dest-grid');
+    if (!grid) return;
+    grid.innerHTML = destinations.map(d => `
+      <div class="dest-card slide-up">
+        <div class="dest-card-img-wrap">
+          <img class="dest-card-img" src="${d.img}" alt="${d.name}" loading="lazy" />
+          <div class="dest-card-overlay"></div>
+          <div class="dest-card-badge"><span class="tag ${d.tagClass}">${d.tag}</span></div>
+          <div class="dest-card-fav" title="Add to wishlist">♡</div>
+          <div style="position:absolute;bottom:16px;left:16px;right:16px">
+            <div style="font-size:0.8rem;color:rgba(255,255,255,0.7);margin-bottom:2px">${d.emoji} ${d.country}</div>
+            <div style="font-size:1.1rem;font-weight:700;color:white">${d.name}</div>
+          </div>
+        </div>
+        <div class="dest-card-info">
+          <div class="dest-card-meta">
+            <span class="stars">★★★★★</span>
+            <span style="font-size:0.78rem;color:var(--clr-muted)">${d.rating} (${d.reviews} reviews)</span>
+          </div>
+          <div class="dest-card-meta" style="margin-top:10px">
+            <div class="dest-card-price">From ${d.price}</div>
+            <a href="destination.html?name=${d.name}" class="btn btn-ghost" style="padding:8px 16px;font-size:0.8rem">Explore →</a>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+  buildDestCards();
+
+  // ── TESTIMONIALS ──────────────────────────────────────
+  const testimonials = [
+    { name: 'Sarah M.', loc: 'New York, USA', avatar: 'S', text: 'FireVoyage completely transformed how I travel. The AI planner built a 2-week Japan itinerary in 20 seconds — and it was perfect!', rating: 5 },
+    { name: 'Carlos R.', loc: 'Madrid, Spain', avatar: 'C', text: 'The emergency assistance feature saved me when I lost my passport in Thailand. Incredible 24/7 support. 10/10 would recommend!', rating: 5 },
+    { name: 'Priya K.', loc: 'Mumbai, India', avatar: 'P', text: 'I\'ve used many travel apps, but FireVoyage is on another level. Beautiful interface, seamless booking, and the AI suggestions are spot on.', rating: 5 },
+    { name: 'Emma L.', loc: 'London, UK', avatar: 'E', text: 'Booked our honeymoon to Santorini through FireVoyage. Everything was perfect — flights, hotels, activities. Pure magic! 💕', rating: 5 },
+    { name: 'Yuki T.', loc: 'Tokyo, Japan', avatar: 'Y', text: 'As a solo traveler, FireVoyage gives me the confidence to explore anywhere. The offline maps are a lifesaver!', rating: 5 },
+    { name: 'Ahmed H.', loc: 'Dubai, UAE', avatar: 'A', text: 'The best travel platform I\'ve ever used. Smart, beautiful, and incredibly helpful. Used it for 3 trips now and each time was perfect.', rating: 5 },
+  ];
+
+  function buildTestimonials() {
+    const track = document.getElementById('testimonials-track');
+    if (!track) return;
+    // Duplicate for infinite scroll feel
+    const cards = [...testimonials, ...testimonials].map(t => `
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p style="margin-top:14px;color:var(--clr-muted);font-size:0.9rem;line-height:1.7">"${t.text}"</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">${t.avatar}</div>
+          <div>
+            <div class="testimonial-name">${t.name}</div>
+            <div class="testimonial-loc">📍 ${t.loc}</div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    track.innerHTML = cards;
+
+    // Auto-scroll
+    let scrollPos = 0;
+    setInterval(() => {
+      scrollPos += 1;
+      if (scrollPos > track.scrollWidth / 2) scrollPos = 0;
+      track.scrollLeft = scrollPos;
+    }, 20);
+  }
+  buildTestimonials();
+
+  // ── NEWSLETTER ────────────────────────────────────────
+  function subscribeNewsletter() {
+    const email = document.getElementById('newsletterEmail').value;
+    if (email && email.includes('@')) {
+      showToast('🎉 Subscribed successfully! Welcome aboard!', 'success');
+      document.getElementById('newsletterEmail').value = '';
+    } else {
+      showToast('Please enter a valid email address', 'error');
+    }
+  }
+
+  initTilt('.dest-card');
+  </script>
+</body>
+</html>

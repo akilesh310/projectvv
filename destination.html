@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destination Details – FireVoyage</title>
+  <meta name="description" content="Detailed travel guide with attractions, highlights, map, and trip planning tools." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    .dest-hero {
+      position: relative; height: 70vh; min-height: 500px; overflow: hidden;
+      display: flex; align-items: flex-end;
+    }
+    .dest-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .dest-hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,11,24,1) 0%, rgba(5,11,24,0.4) 50%, transparent 100%); }
+    .dest-hero-content { position: relative; z-index: 1; width: 100%; padding: 0 0 60px; }
+    .dest-hero-breadcrumb { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 12px; display: flex; gap: 8px; align-items: center; }
+    .dest-hero-breadcrumb a { color: inherit; } .dest-hero-breadcrumb a:hover { color: var(--clr-primary); }
+    .dest-hero h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 900; margin-bottom: 12px; }
+    .dest-meta-bar { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+    .dest-meta-item { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: rgba(255,255,255,0.75); }
+
+    .dest-body { display: grid; grid-template-columns: 1fr 340px; gap: 36px; padding: 60px 0 100px; }
+    .dest-section { margin-bottom: 48px; }
+    .dest-section h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 12px; }
+
+    .attractions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .attraction-card {
+      border-radius: var(--radius-md); overflow: hidden;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      transition: all var(--dur-base) var(--ease);
+    }
+    .attraction-card:hover { transform: translateY(-4px); border-color: rgba(79,142,247,0.3); }
+    .attraction-img { height: 140px; object-fit: cover; width: 100%; }
+    .attraction-info { padding: 14px; }
+    .attraction-info h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+    .attraction-info p { font-size: 0.78rem; color: var(--clr-muted); }
+
+    .review-card { padding: 20px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-md); margin-bottom: 16px; }
+
+    /* SIDEBAR / BOOKING WIDGET */
+    .booking-widget {
+      position: sticky; top: 100px; height: fit-content;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl); padding: 28px;
+      backdrop-filter: var(--glass-blur);
+    }
+    .booking-widget h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+    .price-from { font-size: 2rem; font-weight: 900; color: var(--clr-primary); }
+    .price-per { font-size: 0.85rem; color: var(--clr-muted); }
+    .booking-form { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+    .booking-date-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .weather-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .weather-card { background: var(--glass-bg-light); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 14px; text-align: center; }
+    .weather-icon { font-size: 1.8rem; margin-bottom: 6px; }
+    .weather-month { font-size: 0.72rem; color: var(--clr-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em; }
+    .weather-temp { font-size: 1rem; font-weight: 700; }
+
+    .gallery-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 200px 200px; gap: 8px; border-radius: var(--radius-lg); overflow: hidden; }
+    .gallery-img { object-fit: cover; width: 100%; height: 100%; transition: transform 0.4s; cursor: zoom-in; }
+    .gallery-img:hover { transform: scale(1.03); }
+    .gallery-item-1 { grid-row: 1 / 3; }
+
+    @media(max-width: 900px) { .dest-body { grid-template-columns: 1fr; } .booking-widget { position: relative; top: 0; } .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; } .gallery-item-1 { grid-row: auto; } }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder" data-active="explore"></div>
+
+  <!-- HERO -->
+  <div class="dest-hero" id="dest-hero">
+    <img id="dest-hero-img" class="dest-hero-img" src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=1200&q=80" alt="Destination" />
+    <div class="dest-hero-overlay"></div>
+    <div class="container">
+      <div class="dest-hero-content">
+        <div class="dest-hero-breadcrumb">
+          <a href="index.html">Home</a> › 
+          <a href="explore.html">Explore</a> › 
+          <span id="crumb-name">Santorini</span>
+        </div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:20px">
+          <div>
+            <h1 id="dest-title">Santorini</h1>
+            <div class="dest-meta-bar">
+              <div class="dest-meta-item">🇬🇷 Greece, Europe</div>
+              <div class="dest-meta-item">⭐ 4.9 (12,400 reviews)</div>
+              <div class="dest-meta-item">📅 Best: Apr – Oct</div>
+              <div class="dest-meta-item">⏱️ 7-10 days recommended</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <button class="btn btn-ghost" onclick="this.textContent===`♡ Save`||(this.textContent=`♡ Save`,true)&&(this.textContent=`❤️ Saved`, showToast('Added to wishlist!', 'success'))">♡ Save</button>
+            <button class="btn btn-primary" onclick="document.querySelector('.booking-widget').scrollIntoView({behavior:'smooth'})">Book Now →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="container">
+    <div class="dest-body">
+      <!-- LEFT CONTENT -->
+      <div>
+        <!-- OVERVIEW -->
+        <div class="dest-section fade-in">
+          <h2>🌟 Overview</h2>
+          <p style="color:var(--clr-muted);line-height:1.85;">
+            Santorini is a volcanic island in the Cyclades group of the Greek islands. Known for its dramatic views, white-washed buildings with blue roofs, stunning sunsets, and black-sand beaches, it's one of the world's most iconic and romantic destinations. The island offers a perfect blend of ancient history, stunning natural beauty, world-class gastronomy, and vibrant nightlife.
+          </p>
+          <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:24px">
+            <div class="tag tag-purple">💕 Romantic</div>
+            <div class="tag tag-primary">🏖️ Beach</div>
+            <div class="tag tag-accent">🍷 Wine</div>
+            <div class="tag tag-success">🌅 Sunsets</div>
+            <div class="tag tag-primary">🏛️ History</div>
+          </div>
+        </div>
+
+        <!-- PHOTO GALLERY -->
+        <div class="dest-section fade-in">
+          <h2>📷 Gallery</h2>
+          <div class="gallery-grid">
+            <img class="gallery-img gallery-item-1" src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=600&q=80" alt="Santorini" loading="lazy" />
+            <img class="gallery-img" src="https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?w=400&q=80" alt="View" loading="lazy" />
+            <img class="gallery-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80" alt="Streets" loading="lazy" />
+            <img class="gallery-img" src="https://images.unsplash.com/photo-1540541338287-41700207dee6?w=400&q=80" alt="Resort" loading="lazy" />
+            <img class="gallery-img" src="https://images.unsplash.com/photo-1414609245224-aea10761a6be?w=400&q=80" alt="Sunset" loading="lazy" />
+          </div>
+        </div>
+
+        <!-- TOP ATTRACTIONS -->
+        <div class="dest-section fade-in">
+          <h2>📍 Top Attractions</h2>
+          <div class="attractions-grid">
+            <div class="attraction-card">
+              <img class="attraction-img" src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=400&q=80" alt="Oia" loading="lazy" />
+              <div class="attraction-info">
+                <h4>Oia Village</h4>
+                <div class="stars">★★★★★</div>
+                <p>Famous for the world's most beautiful sunsets and blue-domed churches.</p>
+              </div>
+            </div>
+            <div class="attraction-card">
+              <img class="attraction-img" src="https://images.unsplash.com/photo-1534430480872-3498386e7856?w=400&q=80" alt="Akrotiri" loading="lazy" />
+              <div class="attraction-info">
+                <h4>Akrotiri Ruins</h4>
+                <div class="stars">★★★★☆</div>
+                <p>Prehistoric city preserved by volcanic ash. The "Pompeii of Greece".</p>
+              </div>
+            </div>
+            <div class="attraction-card">
+              <img class="attraction-img" src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&q=80" alt="Red Beach" loading="lazy" />
+              <div class="attraction-info">
+                <h4>Red Beach</h4>
+                <div class="stars">★★★★☆</div>
+                <p>Dramatic volcanic red cliffs meeting crystal clear Aegean waters.</p>
+              </div>
+            </div>
+            <div class="attraction-card">
+              <img class="attraction-img" src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=400&q=80" alt="Caldera" loading="lazy" />
+              <div class="attraction-info">
+                <h4>Caldera View</h4>
+                <div class="stars">★★★★★</div>
+                <p>Breathtaking panoramic views of the ancient volcanic caldera.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WEATHER -->
+        <div class="dest-section fade-in">
+          <h2>🌤️ Best Time to Visit</h2>
+          <div class="weather-grid">
+            <div class="weather-card"><div class="weather-icon">🌸</div><div class="weather-month">Spring</div><div class="weather-temp">18–24°C</div><p style="font-size:0.75rem;color:var(--clr-muted);margin-top:4px">Perfect crowds</p></div>
+            <div class="weather-card" style="border-color:rgba(249,115,22,0.3);background:rgba(249,115,22,0.06)"><div class="weather-icon">☀️</div><div class="weather-month">Summer</div><div class="weather-temp">28–35°C</div><p style="font-size:0.75rem;color:var(--clr-muted);margin-top:4px">Peak season</p></div>
+            <div class="weather-card" style="border-color:rgba(79,142,247,0.3);background:rgba(79,142,247,0.06)"><div class="weather-icon">🍂</div><div class="weather-month">Autumn</div><div class="weather-temp">20–27°C</div><p style="font-size:0.75rem;color:var(--clr-success);margin-top:4px">✅ Best value!</p></div>
+            <div class="weather-card"><div class="weather-icon">🌧️</div><div class="weather-month">Winter</div><div class="weather-temp">12–16°C</div><p style="font-size:0.75rem;color:var(--clr-muted);margin-top:4px">Off season</p></div>
+          </div>
+        </div>
+
+        <!-- REVIEWS -->
+        <div class="dest-section fade-in">
+          <h2>💬 Traveler Reviews</h2>
+          <div style="display:flex;align-items:center;gap:24px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:24px;margin-bottom:24px">
+            <div style="text-align:center;flex:0 0 auto">
+              <div style="font-size:4rem;font-weight:900;background:var(--grad-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">4.9</div>
+              <div class="stars">★★★★★</div>
+              <div style="font-size:0.78rem;color:var(--clr-muted);margin-top:4px">12,400 reviews</div>
+            </div>
+            <div style="flex:1">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:center;gap:12px"><span style="font-size:0.8rem;color:var(--clr-muted);width:60px">Views</span><div style="flex:1;height:6px;background:var(--glass-bg-light);border-radius:3px"><div style="width:98%;height:100%;background:var(--grad-primary);border-radius:3px"></div></div><span style="font-size:0.8rem;font-weight:700">4.9</span></div>
+                <div style="display:flex;align-items:center;gap:12px"><span style="font-size:0.8rem;color:var(--clr-muted);width:60px">Beaches</span><div style="flex:1;height:6px;background:var(--glass-bg-light);border-radius:3px"><div style="width:90%;height:100%;background:var(--grad-primary);border-radius:3px"></div></div><span style="font-size:0.8rem;font-weight:700">4.7</span></div>
+                <div style="display:flex;align-items:center;gap:12px"><span style="font-size:0.8rem;color:var(--clr-muted);width:60px">Food</span><div style="flex:1;height:6px;background:var(--glass-bg-light);border-radius:3px"><div style="width:96%;height:100%;background:var(--grad-primary);border-radius:3px"></div></div><span style="font-size:0.8rem;font-weight:700">4.8</span></div>
+                <div style="display:flex;align-items:center;gap:12px"><span style="font-size:0.8rem;color:var(--clr-muted);width:60px">Value</span><div style="flex:1;height:6px;background:var(--glass-bg-light);border-radius:3px"><div style="width:83%;height:100%;background:var(--grad-primary);border-radius:3px"></div></div><span style="font-size:0.8rem;font-weight:700">4.4</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="review-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:40px;height:40px;border-radius:50%;background:var(--grad-primary);display:flex;align-items:center;justify-content:center;font-weight:700">E</div>
+                <div><div style="font-weight:600;font-size:0.9rem">Emma L.</div><div style="font-size:0.75rem;color:var(--clr-muted)">London, UK · April 2025</div></div>
+              </div>
+              <div class="stars" style="font-size:0.85rem">★★★★★</div>
+            </div>
+            <p style="color:var(--clr-muted);font-size:0.9rem;line-height:1.7">"Absolutely magical! We went for our honeymoon and Santorini exceeded every expectation. The sunsets from Oia are unlike anything I've ever seen. The cave hotels are stunning. Book well in advance — it fills up fast!"</p>
+          </div>
+          <div class="review-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:40px;height:40px;border-radius:50%;background:var(--grad-accent);display:flex;align-items:center;justify-content:center;font-weight:700">M</div>
+                <div><div style="font-weight:600;font-size:0.9rem">Marcus K.</div><div style="font-size:0.75rem;color:var(--clr-muted)">New York, USA · June 2025</div></div>
+              </div>
+              <div class="stars" style="font-size:0.85rem">★★★★★</div>
+            </div>
+            <p style="color:var(--clr-muted);font-size:0.9rem;line-height:1.7">"One of the most beautiful places on Earth. The local wine, fresh seafood, and the caldera views are world-class. Highly recommend renting an ATV to explore the whole island. FireVoyage made planning a breeze!"</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR BOOKING WIDGET -->
+      <div>
+        <div class="booking-widget fade-in">
+          <h3>Plan Your Trip</h3>
+          <div style="margin:8px 0">
+            <div class="price-from">$1,299</div>
+            <div class="price-per">per person · 7 nights included</div>
+          </div>
+          <div class="stars" style="margin-bottom:4px">★★★★★</div>
+          <p style="font-size:0.78rem;color:var(--clr-muted);margin-bottom:20px">4.9 · 12,400 reviews</p>
+
+          <div class="booking-form">
+            <div class="booking-date-group">
+              <div class="input-group"><label>Check In</label><input class="input-field" type="date" /></div>
+              <div class="input-group"><label>Check Out</label><input class="input-field" type="date" /></div>
+            </div>
+            <div class="input-group">
+              <label>Travelers</label>
+              <select class="input-field">
+                <option>1 Adult</option>
+                <option selected>2 Adults</option>
+                <option>2 Adults + 1 Child</option>
+                <option>2 Adults + 2 Children</option>
+                <option>Group (5+)</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Hotel Type</label>
+              <select class="input-field">
+                <option>🏨 Any Hotel</option>
+                <option>Cave Suite (Iconic)</option>
+                <option>Cliffside Villa</option>
+                <option>Boutique Hotel</option>
+              </select>
+            </div>
+            <div style="background:var(--glass-bg-light);border-radius:var(--radius-md);padding:16px;border:1px solid var(--glass-border)">
+              <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:8px"><span style="color:var(--clr-muted)">$1,299 × 2 guests</span><span>$2,598</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:8px"><span style="color:var(--clr-muted)">Flights (estimate)</span><span>$480</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:8px"><span style="color:var(--clr-muted)">Service fee</span><span>$120</span></div>
+              <div style="border-top:1px solid var(--glass-border);padding-top:10px;margin-top:8px;display:flex;justify-content:space-between;font-weight:700">
+                <span>Total</span><span class="text-gradient">$3,198</span>
+              </div>
+            </div>
+            <a href="bookings.html" class="btn btn-primary" style="width:100%;justify-content:center" onclick="showToast('🎉 Redirecting to booking...', 'success')">Book Now 🏝️</a>
+            <a href="planner.html" class="btn btn-ghost" style="width:100%;justify-content:center;text-align:center">📋 Add to Trip Planner</a>
+          </div>
+          <p style="font-size:0.75rem;color:var(--clr-muted);text-align:center;margin-top:12px">✅ Free cancellation · Best price guarantee</p>
+        </div>
+
+        <!-- QUICK FACTS -->
+        <div class="glass-card" style="padding:24px;margin-top:24px">
+          <h4 style="font-size:0.95rem;font-weight:700;margin-bottom:16px">⚡ Quick Facts</h4>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:10px;font-size:0.85rem"><span>💱</span><div><div style="font-weight:600">Currency</div><div style="color:var(--clr-muted)">Euro (€)</div></div></div>
+            <div style="display:flex;gap:10px;font-size:0.85rem"><span>🗣️</span><div><div style="font-weight:600">Language</div><div style="color:var(--clr-muted)">Greek, English widely spoken</div></div></div>
+            <div style="display:flex;gap:10px;font-size:0.85rem"><span>🛂</span><div><div style="font-weight:600">Visa</div><div style="color:var(--clr-muted)">Schengen area (EU/EEA free)</div></div></div>
+            <div style="display:flex;gap:10px;font-size:0.85rem"><span>⏰</span><div><div style="font-weight:600">Time Zone</div><div style="color:var(--clr-muted)">EEST (UTC+3)</div></div></div>
+            <div style="display:flex;gap:10px;font-size:0.85rem"><span>✈️</span><div><div style="font-weight:600">Nearest Airport</div><div style="color:var(--clr-muted)">Santorini (JTR) – 5km</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+  <script src="js/shared.js"></script>
+  <script>
+  // Parse destination from URL
+  const params = new URLSearchParams(window.location.search);
+  const destName = params.get('name') || 'Santorini';
+  document.title = `${destName} Travel Guide – FireVoyage`;
+  document.getElementById('dest-title').textContent = destName;
+  document.getElementById('crumb-name').textContent = destName;
+  </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account – FireVoyage</title>
+  <meta name="description" content="Join FireVoyage and start your personalized travel journey with AI-powered planning." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    body { display: flex; min-height: 100vh; }
+    .auth-left {
+      flex: 1; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 60px; min-height: 100vh;
+    }
+    .auth-left-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .auth-left-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,11,24,0.97) 0%, rgba(5,11,24,0.4) 50%, rgba(5,11,24,0.1) 100%); }
+    .auth-left-content { position: relative; z-index: 1; }
+    .auth-left-content h2 { font-size: 2.2rem; font-weight: 800; margin-bottom: 16px; }
+    .perk-item { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .perk-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .perk-text { font-size: 0.9rem; color: rgba(255,255,255,0.85); }
+    .auth-right {
+      width: 540px; flex-shrink: 0;
+      background: var(--clr-bg-2); border-left: 1px solid var(--clr-border);
+      display: flex; align-items: center; justify-content: center;
+      padding: 60px 48px; overflow-y: auto;
+    }
+    .auth-box { width: 100%; max-width: 400px; }
+    .auth-box h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
+    .auth-sub { color: var(--clr-muted); margin-bottom: 28px; font-size: 0.9rem; }
+    .auth-sub a { color: var(--clr-primary); }
+    .social-auth { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .social-auth-btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px; border-radius: var(--radius-md); background: var(--glass-bg-light); border: 1px solid var(--glass-border); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all var(--dur-base); }
+    .social-auth-btn:hover { border-color: var(--clr-primary); background: rgba(79,142,247,0.08); }
+    .auth-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; }
+    .auth-divider::before, .auth-divider::after { content:''; flex:1; height:1px; background: var(--glass-border); }
+    .auth-divider span { font-size: 0.78rem; color: var(--clr-muted); }
+    .auth-form { display: flex; flex-direction: column; gap: 14px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .checkbox-label { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; color: var(--clr-muted); cursor: pointer; }
+    .checkbox-label input { accent-color: var(--clr-primary); width: 15px; height: 15px; margin-top: 2px; flex-shrink: 0; }
+    .checkbox-label a { color: var(--clr-primary); }
+    .password-strength { height: 4px; border-radius: 2px; margin-top: 6px; background: var(--glass-bg-light); overflow: hidden; }
+    .pw-bar { height: 100%; border-radius: 2px; transition: width 0.4s, background 0.4s; width: 0%; background: var(--clr-danger); }
+    .pw-hint { font-size: 0.72rem; color: var(--clr-muted); margin-top: 4px; }
+    .auth-footer { margin-top: 20px; text-align: center; font-size: 0.8rem; color: var(--clr-muted); }
+    .auth-footer a { color: var(--clr-primary); }
+    .promo-chip { background: rgba(249,115,22,0.12); border: 1px solid rgba(249,115,22,0.3); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+    .promo-chip strong { color: var(--clr-accent); }
+    @media(max-width: 900px) { .auth-left { display: none; } .auth-right { width: 100%; border: none; } }
+    @media(max-width: 480px) { .auth-right { padding: 32px 20px; } .form-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <!-- LEFT -->
+  <div class="auth-left">
+    <img class="auth-left-img" src="https://images.unsplash.com/photo-1543158266-0066955047b4?w=1200&q=80" alt="Travel" />
+    <div class="auth-left-overlay"></div>
+    <div class="stars-bg" data-count="50"></div>
+    <div class="auth-left-content">
+      <div class="badge" style="margin-bottom:20px;background:rgba(249,115,22,0.15);border-color:rgba(249,115,22,0.3);color:var(--clr-accent)">🔥 Free to Join</div>
+      <h2>Start your adventure<br><span class="text-gradient">today, for free.</span></h2>
+      <p style="color:rgba(255,255,255,0.7);margin-bottom:28px">Join 2.5 million travelers who trust FireVoyage to plan, book, and explore.</p>
+      <div class="perk-item"><div class="perk-icon">🤖</div><div class="perk-text">AI trip planner — build itineraries in 30 seconds</div></div>
+      <div class="perk-item"><div class="perk-icon">💰</div><div class="perk-text">25% off your first booking — limited time offer</div></div>
+      <div class="perk-item"><div class="perk-icon">🚨</div><div class="perk-text">24/7 emergency travel assistance, always</div></div>
+      <div class="perk-item"><div class="perk-icon">🌍</div><div class="perk-text">Access to 8,500+ destinations worldwide</div></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="auth-right">
+    <div class="auth-box">
+      <div style="margin-bottom:32px">
+        <a href="index.html" class="nav-logo" style="font-size:1.6rem">
+          <div class="logo-icon">✈️</div>
+          <span>Fire<span class="text-gradient">Voyage</span></span>
+        </a>
+      </div>
+
+      <!-- PROMO CHIP -->
+      <div class="promo-chip">
+        🎁 <div><strong>25% OFF</strong> your first booking — sign up today!</div>
+      </div>
+
+      <h1>Create your account</h1>
+      <p class="auth-sub">Already a member? <a href="login.html">Sign in →</a></p>
+
+      <!-- SOCIAL -->
+      <div class="social-auth">
+        <button class="social-auth-btn" onclick="socialSignup('Google')">
+          <span style="font-size:1.1rem;font-weight:800">G</span>&nbsp;Sign up with Google
+        </button>
+        <button class="social-auth-btn" onclick="socialSignup('Apple')">
+          <span style="font-size:1.1rem">🍎</span>&nbsp;Sign up with Apple
+        </button>
+      </div>
+
+      <div class="auth-divider"><span>or create with email</span></div>
+
+      <!-- FORM -->
+      <form class="auth-form" onsubmit="handleSignup(event)">
+        <div class="form-row">
+          <div class="input-group"><label>First Name</label><input class="input-field" id="fname" type="text" placeholder="Sarah" required /></div>
+          <div class="input-group"><label>Last Name</label><input class="input-field" id="lname" type="text" placeholder="Miller" required /></div>
+        </div>
+        <div class="input-group">
+          <label>Email address</label>
+          <input class="input-field" id="email" type="email" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input class="input-field" id="password" type="password" placeholder="Create a strong password" required oninput="checkStrength(this.value)" />
+          <div class="password-strength"><div class="pw-bar" id="pw-bar"></div></div>
+          <div class="pw-hint" id="pw-hint">Use 8+ characters with letters, numbers &amp; symbols</div>
+        </div>
+        <div class="input-group">
+          <label>I'm planning to</label>
+          <select class="input-field" id="travel-style">
+            <option value="">Select travel style...</option>
+            <option>🧳 Solo adventures</option>
+            <option>💑 Romantic getaways</option>
+            <option>👨‍👩‍👧 Family vacations</option>
+            <option>👥 Group trips</option>
+            <option>💼 Business travel</option>
+            <option>⛰️ Adventure & outdoor</option>
+          </select>
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="terms" required />
+          I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="newsletter" checked />
+          Send me travel deals and destination inspirations (you can unsubscribe anytime)
+        </label>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:15px;font-size:1rem;margin-top:4px">Create Free Account 🚀</button>
+      </form>
+
+      <div class="auth-footer">
+        <p>🔒 Your data is encrypted and never sold to third parties.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script>
+  function checkStrength(val) {
+    const bar = document.getElementById('pw-bar');
+    const hint = document.getElementById('pw-hint');
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      { w: '0%', bg: 'var(--clr-danger)', text: 'Use 8+ characters with letters, numbers & symbols' },
+      { w: '25%', bg: 'var(--clr-danger)', text: '😟 Very weak password' },
+      { w: '50%', bg: 'var(--clr-warning)', text: '😐 Fair — add numbers & symbols' },
+      { w: '75%', bg: '#84cc16', text: '👍 Good password' },
+      { w: '100%', bg: 'var(--clr-success)', text: '🔒 Strong password!' },
+    ];
+    const l = levels[score] || levels[0];
+    bar.style.width = l.w; bar.style.background = l.bg; hint.textContent = l.text;
+  }
+  function handleSignup(e) {
+    e.preventDefault();
+    if (!document.getElementById('terms').checked) { showToast('Please accept the Terms of Service', 'error'); return; }
+    const fname = document.getElementById('fname').value;
+    showToast('🚀 Creating your account...', 'info');
+    setTimeout(() => {
+      showToast(`🎉 Welcome to FireVoyage, ${fname}!`, 'success');
+      setTimeout(() => window.location.href = 'dashboard.html', 1200);
+    }, 1500);
+  }
+  function socialSignup(provider) {
+    showToast(`🔐 Connecting to ${provider}...`, 'info');
+    setTimeout(() => { showToast('🎉 Account created! Welcome aboard!', 'success'); setTimeout(() => window.location.href = 'dashboard.html', 1000); }, 1500);
+  }
+  </script>
+</body>
+</html>

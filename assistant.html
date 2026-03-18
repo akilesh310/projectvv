@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Travel Assistant – FireVoyage</title>
+  <meta name="description" content="Chat with our AI travel assistant for personalized recommendations, itineraries, and travel advice." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    .assistant-layout {
+      display: grid; grid-template-columns: 280px 1fr 280px; gap: 24px;
+      height: calc(100vh - 80px); padding: 100px 0 24px;
+    }
+    .chat-sidebar {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl); padding: 20px;
+      backdrop-filter: var(--glass-blur);
+      display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
+    }
+    .chat-sidebar h3 { font-size: 0.85rem; font-weight: 700; color: var(--clr-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .chat-history-item {
+      padding: 12px; border-radius: var(--radius-md); cursor: pointer;
+      transition: all var(--dur-base); border: 1px solid transparent;
+    }
+    .chat-history-item:hover { background: var(--glass-bg-light); border-color: var(--glass-border); }
+    .chat-history-item.active { background: rgba(79,142,247,0.1); border-color: rgba(79,142,247,0.3); }
+    .chat-history-item h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 2px; }
+    .chat-history-item p { font-size: 0.75rem; color: var(--clr-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* MAIN CHAT */
+    .chat-main {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl); backdrop-filter: var(--glass-blur);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .chat-header {
+      padding: 20px 24px; border-bottom: 1px solid var(--glass-border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .chat-header-info { display: flex; align-items: center; gap: 14px; }
+    .ai-avatar-lg {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--grad-primary); display: flex; align-items: center;
+      justify-content: center; font-size: 1.4rem;
+    }
+    .chat-header h2 { font-size: 1rem; font-weight: 700; }
+    .chat-header p { font-size: 0.78rem; color: var(--clr-muted); }
+    .chat-capabilities { display: flex; gap: 8px; }
+
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 24px;
+      display: flex; flex-direction: column; gap: 20px;
+      scroll-behavior: smooth;
+    }
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .typing-indicator {
+      display: flex; gap: 4px; padding: 12px 16px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 16px; border-bottom-left-radius: 4px;
+      width: fit-content;
+    }
+    .typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--clr-muted); animation: typing 1.2s ease-in-out infinite; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing { 0%,60%,100%{transform:translateY(0);opacity:0.4} 30%{transform:translateY(-6px);opacity:1} }
+
+    .chat-input-area {
+      padding: 16px 20px; border-top: 1px solid var(--glass-border);
+    }
+    .chat-input-row { display: flex; gap: 10px; align-items: flex-end; }
+    .chat-textarea {
+      flex: 1; padding: 14px 18px; background: var(--glass-bg-light);
+      border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+      color: var(--clr-text); resize: none; max-height: 120px; min-height: 52px;
+      font-family: var(--font-main); font-size: 0.95rem; line-height: 1.5;
+      transition: border-color var(--dur-base);
+    }
+    .chat-textarea:focus { border-color: var(--clr-primary); }
+    .chat-textarea::placeholder { color: var(--clr-muted); }
+    .send-btn {
+      width: 52px; height: 52px; border-radius: var(--radius-md);
+      background: var(--grad-primary); color: white; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; border: none; flex-shrink: 0;
+      transition: all var(--dur-base) var(--ease-spring);
+    }
+    .send-btn:hover { transform: scale(1.05); box-shadow: var(--shadow-primary); }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .quick-prompts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .quick-prompt {
+      padding: 8px 14px; border-radius: var(--radius-full);
+      background: var(--glass-bg-light); border: 1px solid var(--glass-border);
+      font-size: 0.8rem; cursor: pointer; color: var(--clr-muted);
+      transition: all var(--dur-base);
+    }
+    .quick-prompt:hover { border-color: var(--clr-primary); color: var(--clr-primary); background: rgba(79,142,247,0.08); }
+
+    /* RIGHT SIDEBAR */
+    .chat-info-sidebar {
+      display: flex; flex-direction: column; gap: 20px;
+      overflow-y: auto;
+    }
+    .info-widget {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl); padding: 20px; backdrop-filter: var(--glass-blur);
+    }
+    .info-widget h3 { font-size: 0.85rem; font-weight: 700; color: var(--clr-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
+    .capability-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+    .cap-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; background: rgba(79,142,247,0.12); }
+    .cap-text { font-size: 0.82rem; }
+    .cap-text strong { display: block; margin-bottom: 2px; }
+    .cap-text span { color: var(--clr-muted); }
+
+    .travel-tip { padding: 12px; background: var(--glass-bg-light); border-radius: var(--radius-md); border: 1px solid var(--glass-border); margin-bottom: 10px; font-size: 0.82rem; }
+    .travel-tip strong { display: block; color: var(--clr-primary); margin-bottom: 4px; }
+    .travel-tip p { color: var(--clr-muted); line-height: 1.5; }
+
+    @media(max-width: 1024px) {
+      .assistant-layout { grid-template-columns: 1fr; height: auto; }
+      .chat-sidebar, .chat-info-sidebar { display: none; }
+      .chat-main { height: calc(100vh - 160px); min-height: 500px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder" data-active="assistant"></div>
+
+  <div class="container" style="max-width:1400px">
+    <div class="assistant-layout">
+
+      <!-- LEFT: CHAT HISTORY -->
+      <div class="chat-sidebar">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <h3>Conversations</h3>
+          <button class="btn btn-ghost" style="padding:6px 12px;font-size:0.78rem" onclick="clearChat()">+ New</button>
+        </div>
+        <div class="chat-history-item active">
+          <h4>🇯🇵 Japan Trip Plan</h4>
+          <p>10-day itinerary with cherry blossom...</p>
+        </div>
+        <div class="chat-history-item" onclick="loadConv(this,'🏝️ Bali Recommendations','Budget-friendly Bali guide for...')">
+          <h4>🏝️ Bali Recommendations</h4>
+          <p>Budget-friendly Bali guide for...</p>
+        </div>
+        <div class="chat-history-item" onclick="loadConv(this,'🇫🇷 Paris Honeymoon','Romantic Paris itinerary 5 days...')">
+          <h4>🇫🇷 Paris Honeymoon</h4>
+          <p>Romantic Paris itinerary 5 days...</p>
+        </div>
+        <div class="chat-history-item" onclick="loadConv(this,'🗺️ Solo Europe Trip','Backpacking 3 weeks budget plan...')">
+          <h4>🗺️ Solo Europe Trip</h4>
+          <p>Backpacking 3 weeks budget plan...</p>
+        </div>
+        <div class="chat-history-item" onclick="loadConv(this,'🏔️ Swiss Alps','Winter skiing and hiking...')">
+          <h4>🏔️ Swiss Alps</h4>
+          <p>Winter skiing and hiking...</p>
+        </div>
+      </div>
+
+      <!-- CENTER: MAIN CHAT -->
+      <div class="chat-main">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <div class="ai-avatar-lg">🤖</div>
+            <div>
+              <h2>FireVoyage AI Assistant</h2>
+              <div style="display:flex;align-items:center;gap:6px">
+                <div style="width:7px;height:7px;border-radius:50%;background:var(--clr-success)"></div>
+                <p>Online · Powered by advanced travel AI</p>
+              </div>
+            </div>
+          </div>
+          <div class="chat-capabilities">
+            <span class="tag tag-primary">🌍 195 Countries</span>
+            <span class="tag tag-success">⚡ Instant</span>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg">
+            <div class="chat-avatar ai-av">🤖</div>
+            <div class="chat-bubble ai-bubble">
+              👋 Hello! I'm your AI travel companion. I can help you with:<br><br>
+              • 🗺️ Personalized itineraries<br>
+              • 🏨 Hotel & restaurant recommendations<br>
+              • 💰 Budget planning & cost estimates<br>
+              • 🛂 Visa & travel requirements<br>
+              • 🌤️ Best time to visit any destination<br>
+              • 🚨 Safety tips & travel advisories<br><br>
+              Where in the world would you like to explore? 🌍
+            </div>
+          </div>
+          <div class="chat-msg user-msg">
+            <div class="chat-avatar user-av">😊</div>
+            <div class="chat-bubble user-bubble">I want to visit Japan for 10 days in April. Budget around $2,500. What do you recommend?</div>
+          </div>
+          <div class="chat-msg">
+            <div class="chat-avatar ai-av">🤖</div>
+            <div class="chat-bubble ai-bubble">
+              Perfect timing! 🌸 April is cherry blossom season in Japan — one of the best times to visit!<br><br>
+              <strong>Your 10-Day Japan Plan ($2,400 total):</strong><br><br>
+              📍 <strong>Days 1–3: Tokyo</strong><br>
+              Stay in Shinjuku ~$80/night. Must-sees: Senso-ji, Shibuya Crossing, Akihabara, Harajuku.<br><br>
+              📍 <strong>Day 4: Hakone Day Trip</strong><br>
+              Mt. Fuji views, onsen experience (~$60). Use the JR Pass!<br><br>
+              📍 <strong>Days 5–7: Kyoto</strong><br>
+              Fushimi Inari, Arashiyama bamboo, Nijo Castle. Budget guesthouses ~$50/night.<br><br>
+              📍 <strong>Day 8: Nara</strong><br>
+              Free-roaming deer! Todai-ji temple. Easy day trip from Kyoto.<br><br>
+              📍 <strong>Days 9–10: Osaka</strong><br>
+              Street food heaven! Dotonbori, Osaka Castle. $40/night hostels.<br><br>
+              💰 <strong>Budget Breakdown:</strong><br>
+              ✈️ Flights: ~$700 | 🏨 Hotels: ~$600 | 🍜 Food: ~$400 | 🎟️ Activities: ~$300 | 🚆 JR Pass: ~$400<br><br>
+              Would you like me to add this to your <a href="planner.html" style="color:var(--clr-primary)">Trip Planner</a>? 📋
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="quick-prompts" id="quick-prompts">
+            <span class="quick-prompt" onclick="sendQuickPrompt(this)">🏨 Best hotels in Tokyo</span>
+            <span class="quick-prompt" onclick="sendQuickPrompt(this)">🍜 Must-try Japanese foods</span>
+            <span class="quick-prompt" onclick="sendQuickPrompt(this)">🛂 Visa requirements for Japan</span>
+            <span class="quick-prompt" onclick="sendQuickPrompt(this)">💰 How to save money</span>
+          </div>
+          <div class="chat-input-row">
+            <textarea class="chat-textarea" id="chatInput" placeholder="Ask anything about your trip..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+          </div>
+          <p style="font-size:0.72rem;color:var(--clr-muted);margin-top:8px;text-align:center">AI responses are for guidance. Always verify important travel info with official sources.</p>
+        </div>
+      </div>
+
+      <!-- RIGHT: INFO SIDEBAR -->
+      <div class="chat-info-sidebar">
+        <div class="info-widget">
+          <h3>🤖 Capabilities</h3>
+          <div class="capability-item">
+            <div class="cap-icon">🗺️</div>
+            <div class="cap-text"><strong>Itinerary Builder</strong><span>Day-by-day trip plans</span></div>
+          </div>
+          <div class="capability-item">
+            <div class="cap-icon">💰</div>
+            <div class="cap-text"><strong>Budget Planner</strong><span>Real-time cost estimates</span></div>
+          </div>
+          <div class="capability-item">
+            <div class="cap-icon">🌤️</div>
+            <div class="cap-text"><strong>Weather Advisor</strong><span>Best times to travel</span></div>
+          </div>
+          <div class="capability-item">
+            <div class="cap-icon">🛂</div>
+            <div class="cap-text"><strong>Visa Helper</strong><span>Entry requirements</span></div>
+          </div>
+          <div class="capability-item">
+            <div class="cap-icon">🚨</div>
+            <div class="cap-text"><strong>Safety Alerts</strong><span>Travel advisories</span></div>
+          </div>
+        </div>
+
+        <div class="info-widget">
+          <h3>💡 Travel Tips</h3>
+          <div class="travel-tip"><strong>✈️ Flight Hack</strong><p>Book 6-8 weeks ahead for the best fares. Tuesdays & Wednesdays are cheapest.</p></div>
+          <div class="travel-tip"><strong>🏨 Hotel Tip</strong><p>Compare prices on 3 sites. Always check cancellation policies before booking.</p></div>
+          <div class="travel-tip"><strong>💳 Money Tip</strong><p>Notify your bank before travel. Use a no-fee travel card for the best exchange rates.</p></div>
+        </div>
+
+        <div class="info-widget">
+          <h3>🌍 Popular Asks</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span class="quick-prompt" style="font-size:0.75rem" onclick="sendSidebarPrompt('Best beaches in Southeast Asia')">🏖️ SE Asia Beaches</span>
+            <span class="quick-prompt" style="font-size:0.75rem" onclick="sendSidebarPrompt('Cheap Europe destinations')">🌍 Budget Europe</span>
+            <span class="quick-prompt" style="font-size:0.75rem" onclick="sendSidebarPrompt('Honeymoon destinations 2026')">💕 Honeymoon</span>
+            <span class="quick-prompt" style="font-size:0.75rem" onclick="sendSidebarPrompt('Solo travel safety tips')">🧳 Solo Safety</span>
+            <span class="quick-prompt" style="font-size:0.75rem" onclick="sendSidebarPrompt('Best food cities in the world')">🍜 Food Cities</span>
+            <span class="quick-prompt" style="font-size:0.75rem" onclick="sendSidebarPrompt('Adventure travel destinations')">⛰️ Adventure</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script>
+  const aiResponses = {
+    hotels: "🏨 <strong>Top Hotels in Tokyo:</strong><br><br>🌟 <strong>Luxury:</strong> Park Hyatt Tokyo ($450+), Aman Tokyo ($1000+)<br>💼 <strong>Mid-range:</strong> Shinjuku Granbell ($120-180)<br>🎒 <strong>Budget:</strong> K's House Hostels ($25-45), Capsule hotels ($35-60)<br><br>Pro tip: Stay in Shinjuku for central access, or Asakusa for authentic atmosphere!",
+    foods: "🍜 <strong>Must-Try Japanese Foods:</strong><br><br>• 🍣 Sushi at Tsukiji Market<br>• 🍜 Tonkotsu Ramen (Hakata style)<br>• 🍱 Bento from convenience stores<br>• 🥟 Gyoza at Koenji<br>• 🍡 Mochi & Matcha treats<br>• 🦐 Takoyaki (octopus balls)<br>• 🍛 Katsu curry<br><br>Budget tip: Eat at combini (convenience stores) — amazing quality, $3-6 per meal!",
+    visa: "🛂 <strong>Japan Visa Requirements:</strong><br><br>✅ <strong>Visa-free:</strong> USA, UK, EU, Australia, Canada (up to 90 days)<br>📋 <strong>Visa required:</strong> India, China, most African nations<br><br><strong>On arrival requirements:</strong><br>• Valid passport (6+ months)<br>• Return ticket<br>• Proof of accommodation<br>• Sufficient funds<br><br>Apply at your nearest Japanese embassy 2-4 weeks before travel.",
+    money: "💰 <strong>Save Money in Japan:</strong><br><br>• 🚆 Get JR Pass ($300) if visiting 3+ cities<br>• 🏨 Stay in hostels or business hotels<br>• 🍱 Eat at convenience stores & ramen shops<br>• 🎟️ Buy attractions combo tickets<br>• 💳 Use IC Card (Suica/Pasmo) for transit<br>• 🆓 Many gardens & temples are free<br>• 📱 Get pocket WiFi ($8/day) not SIM<br><br>Average budget: $80-120/day all-inclusive!",
+    default: "🌍 Great question! Based on millions of travel experiences in our database, here's what I know:<br><br>Japan is consistently rated one of the world's top travel destinations for good reason — exceptional food, seamless transportation, rich culture, and incredibly safe streets.<br><br>Would you like me to help you with a specific aspect of your trip? I can assist with:<br>• 🗺️ Detailed itineraries<br>• 🏨 Accommodation recommendations<br>• 💰 Budget planning<br>• 🚆 Transportation tips<br>• 🍜 Food guides"
+  };
+
+  function getAIResponse(msg) {
+    msg = msg.toLowerCase();
+    if (msg.includes('hotel')) return aiResponses.hotels;
+    if (msg.includes('food') || msg.includes('eat') || msg.includes('restaurant')) return aiResponses.foods;
+    if (msg.includes('visa') || msg.includes('passport') || msg.includes('entry')) return aiResponses.visa;
+    if (msg.includes('cheap') || msg.includes('budget') || msg.includes('save')) return aiResponses.money;
+    return aiResponses.default;
+  }
+
+  function addMessage(content, isUser = false) {
+    const msgs = document.getElementById('chat-messages');
+    const msg = document.createElement('div');
+    msg.className = `chat-msg${isUser ? ' user-msg' : ''}`;
+    msg.innerHTML = `
+      <div class="chat-avatar ${isUser?'user-av':'ai-av'}">${isUser?'😊':'🤖'}</div>
+      <div class="chat-bubble ${isUser?'user-bubble':'ai-bubble'}">${content}</div>`;
+    msgs.appendChild(msg);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function showTyping() {
+    const msgs = document.getElementById('chat-messages');
+    const el = document.createElement('div');
+    el.className = 'chat-msg'; el.id = 'typing';
+    el.innerHTML = `<div class="chat-avatar ai-av">🤖</div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+    msgs.appendChild(el);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    autoResize(input);
+    addMessage(msg, true);
+    document.getElementById('sendBtn').disabled = true;
+    showTyping();
+    setTimeout(() => {
+      document.getElementById('typing')?.remove();
+      addMessage(getAIResponse(msg));
+      document.getElementById('sendBtn').disabled = false;
+    }, 1200 + Math.random() * 600);
+  }
+
+  function sendQuickPrompt(el) {
+    document.getElementById('chatInput').value = el.textContent;
+    sendMessage();
+  }
+
+  function sendSidebarPrompt(text) {
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+  }
+
+  function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+  function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+  function clearChat() {
+    document.getElementById('chat-messages').innerHTML = `
+      <div class="chat-msg">
+        <div class="chat-avatar ai-av">🤖</div>
+        <div class="chat-bubble ai-bubble">👋 Starting a new conversation! Where would you like to go? 🌍</div>
+      </div>`;
+    document.querySelectorAll('.chat-history-item').forEach(i => i.classList.remove('active'));
+    showToast('New conversation started', 'success');
+  }
+  function loadConv(el, title, preview) {
+    document.querySelectorAll('.chat-history-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+    showToast(`Loaded: ${title}`, 'info');
+  }
+  </script>
+</body>
+</html>
